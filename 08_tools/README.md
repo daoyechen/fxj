@@ -1,0 +1,34 @@
+# 08_tools · 工具
+
+可执行脚本、编译入口。
+
+**当前状态：空。**
+
+## 职责
+
+项目级可执行入口：编译页面、生成清单、跑自检、出报告。
+
+## 硬规则
+
+- 页面与站点数据只能由编译工具生成，**不手改 `../90_out/`**。
+- 执行 CLI 前读帮助。
+- 回归入口：`python3 -B -m unittest discover -s tests -v`。
+- 规则接口升级后不能只检查语法和哈希，**必须跑错误输入反测**。
+- 工具不判版本身份、不判条界。判身份在 `../01_skeleton`，判条界在 `../06_rulings`。
+
+## 可借的现成脚本
+
+`classic-edition-collation` 技能 `scripts/` 下有 8 个可直接用的工具：
+
+| 脚本 | 用途 |
+|---|---|
+| `check_contracts.py` | 表头、示例语义和文档接口检查 |
+| `text_diff.py` | 全差异记录、条件字形对应与派生转换 |
+| `probe_doc.py` | 文档探针（**图片对象序号不是书页号**） |
+| `verify_sha256.py` | 完整流式 SHA256 |
+| `manifest.mjs` | 清单生成与覆盖检查 |
+| `id_guard.py` | 已有 SQLite 库的指定结构与 ID 守门 |
+| `hanzinum.mjs` | 有明确格式的汉字数词与条号解析 |
+| `pack_check.py`、`unzip-cn.mjs` | 可选分发包检查与解包 |
+
+本项目 2026-12-04 的收件箱探测用的是 `probe_doc.py` 的思路加 pypdf（借用 `../伤寒杂病论/.venv-pdf`）。

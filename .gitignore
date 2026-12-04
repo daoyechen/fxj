@@ -1,0 +1,40 @@
+# 系统杂项
+.DS_Store
+
+# 物料流水层：只跟踪 README、12_screening、15_catalog
+10_material/11_inbox/*
+!10_material/11_inbox/README.md
+10_material/19_nas
+
+# 任务流水层：只跟踪 README
+20_process/*
+!20_process/README.md
+!20_process/*/
+20_process/*/*
+!20_process/*/README.md
+
+30_dispatch/*
+!30_dispatch/README.md
+!30_dispatch/*/
+30_dispatch/*/*
+!30_dispatch/*/README.md
+
+40_return/41_return_tmp/*
+!40_return/41_return_tmp/README.md
+
+# NAS 软链与归档
+辅行诀inbox
+.archive/*
+!/.archive/README.md
+
+# 临时产物
+*.pyc
+__pycache__/
+.venv*/
+
+# 原件扫描件与派发包：不进仓库（实体在 NAS）
+*.pdf
+*.epub
+*.mobi
+*.djvu
+*.zip
