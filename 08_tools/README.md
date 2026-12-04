@@ -2,7 +2,7 @@
 
 可执行脚本、编译入口。
 
-**当前状态：空。**
+**当前状态：已有 OCR 工具链。**
 
 ## 职责
 
@@ -15,6 +15,19 @@
 - 回归入口：`python3 -B -m unittest discover -s tests -v`。
 - 规则接口升级后不能只检查语法和哈希，**必须跑错误输入反测**。
 - 工具不判版本身份、不判条界。判身份在 `../01_skeleton`，判条界在 `../06_rulings`。
+
+## 本项目已有工具
+
+| 文件 | 用途 |
+|---|---|
+| `ocr_vision.swift` | macOS Vision 逐页 OCR 源码（`VNRecognizeTextRequest`，zh-Hans／zh-Hant，accurate） |
+| `bin/ocr_vision` | 编译产物（`swiftc -O ocr_vision.swift -o bin/ocr_vision`） |
+| `ocr_pdf.py` | 驱动：逐页抽最大图 → OCR → 输出 `pages/pNNNN.txt`／`ocr_manifest.csv`／`ocr_run.json` |
+
+`ocr_run.json` 记输入 SHA256、工具版本、参数、时间，可直接当复用键（见 `classical-book-vault` 技能的「判定处理复用」）。
+
+**判定四档必须带着走**：`可用`（≥120 字且关键词命中≥2）／`存疑`／`不可用`（手写体页）／`无字`。
+传承集 721 页里手抄本影印占多数，OCR 只对印刷体有效；不做这层分类，下游会把噪音当文本。
 
 ## 可借的现成脚本
 

@@ -1,0 +1,27 @@
+{
+ "input": "/tmp/fxj_dl/辅行诀五藏用药法要传承集北京：学苑出版社2008 -(梁) 陶弘景撰 张大昌, 钱超尘主編_9787507730975.pdf",
+ "input_sha256": "4dc8c9bd76112ed732f9f131fa181f9df3664bf42e9fc56c40487b3fd3d75910",
+ "stage": "ocr",
+ "tool": "vision-ocr (macOS VNRecognizeTextRequest)",
+ "tool_version": "15.7.4",
+ "config": {
+  "recognitionLanguages": [
+   "zh-Hans",
+   "zh-Hant"
+  ],
+  "recognitionLevel": "accurate",
+  "usesLanguageCorrection": false,
+  "grayscale": true
+ },
+ "pages": "1-12",
+ "total_pages": 721,
+ "run_at": "2026-12-05T07:47:08+08:00",
+ "tag": "试跑前12页",
+ "summary": {
+  "可用": 4,
+  "存疑": 1,
+  "不可用": 7,
+  "无字": 0,
+  "失败": 0
+ }
+}
