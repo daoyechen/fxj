@@ -40,7 +40,7 @@ PACKS = {
     'P18': ('十八', '王云亭抄本', 413, 430),
     'P19': ('十九', '张大昌注辅行诀周连淼抄本', 431, 460),
     'P20': ('二十', '张义霄抄本', 461, 478),
-    'P21': ('二十一', '周连淼第二次抄本', 479, 507),
+    'P21': ('二十一', '周连淼第二次抄本', 479, 494),   # 下篇自 p495 起，本包止于 p494（2026-12-05 验收发现越界）
 }
 
 DROP_EXACT = {'上篇传承诸本', '上篇 传承诸本', '上篇 传承諸本', '上篇传承諸本',
@@ -48,6 +48,11 @@ DROP_EXACT = {'上篇传承诸本', '上篇 传承诸本', '上篇 传承諸本'
               '传承集', '辅行诀五脏用药法要 传承集', '《辅行诀五脏用药法要》传承集',
               '目 录', '目录'}
 DROP_RE = [re.compile(r'^《辅行诀》.{0,20}抄本第\s*\d+\s*页$'),
+           re.compile(r'^[^\u4e00-\u9fff]*唐以前中医经典\S{0,3}[^\u4e00-\u9fff]*$'),
+           re.compile(r'^[^\u4e00-\u9fff]*《?辅行诀五[脏臟腔]用药法要》?\s*传承集[^\u4e00-\u9fff]*$'),
+           re.compile(r'^[•·….⋯\-—\s]*(上篇|下篇)\s*传承[诸諸]本[•·….⋯\-—\s]*$'),
+           re.compile(r'^[•·….⋯\-—\s]*《?辅行诀五[脏臟腔]用药法要》?\s*传承集[•·….⋯\-—\s]*$'),
+           re.compile(r'^[•·….⋯\-—\s]*辅行诀五脏用药法要\s*传承集[•·….⋯\-—\s]*$'),
            re.compile(r'^.{0,12}抄本第\d+页$'),
            re.compile(r'^\d{1,3}$'),
            re.compile(r'^[•·⋯\.\-—\s]+$'),
@@ -131,15 +136,22 @@ def build(pack):
         if n in pages:
             flat.extend([(n, l) for l in pages[n]])
     # 卷首目录块丢弃
-    lead = 0; short = 0
-    for i, (n, ln) in enumerate(flat[:30]):
+    # 卷首目录块：前 60 行内，连续 ≥5 个短行（≤14 字且无句读）即判为目录，整块丢弃。
+    # 刘祥之本（P14）开头就是这样一整页方名目录，此前只查前 25 行且要求连续 6 行，
+    # 漏判后目录被切成了正文篇（2026-12-05 验收发现）。
+    lead = 0; run = 0; start = None
+    for i, (n, ln) in enumerate(flat[:60]):
         ss = ln.replace(' ', '')
-        if len(ss) <= 12 and not any(c in ss for c in '。，：；'):
-            short += 1
-            if short >= 6: lead = i + 1
+        if len(ss) <= 14 and not any(c in ss for c in '。，：；！？'):
+            if run == 0:
+                start = i
+            run += 1
         else:
-            short = 0
-            if lead: break
+            if run >= 5:
+                lead = i; break
+            run = 0; start = None
+    if run >= 5 and not lead:
+        lead = min(start + run, len(flat))
     if lead: flat = flat[lead:]
 
     # 切段
