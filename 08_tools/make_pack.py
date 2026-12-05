@@ -334,6 +334,67 @@ def build(pack):
             'xsecs': len([x for x in secs if x[3]]), 'written': written_chars, 'excluded': excluded_chars,
             'drop': drop_chars, 'disk': disk, 'deleted': deleted, 'missing': missing}
 
+# ---- 生成后硬闸门：任一条不过，拒绝出包 ----
+BAN_WORDS = ['唐以前中医经典', '上篇传承诸本', '上篇 传承诸本', '上篇 传承諸本',
+             '下篇 相关论文', '下篇 传承诸本', '辅行诀五脏用药法要 传承集',
+             '《辅行诀五脏用药法要》传承集']
+# 图表类词：出现在篇题里说明包界破了，图表不该成篇
+CHART_WORDS = ['体用图', '汤液图法释', '五行互含', '诸药五味', '散汤法', '用药表',
+               '药石七味', '二十五味', '位次涵义']
+
+def gate(pack, md, s, e, name='', no=''):
+    """生成后硬闸门。返回违规清单，非空即不许发包。"""
+    bad = []
+    tail = md.split('\n---\n', 1)[1] if '\n---\n' in md else md
+    # 1 页眉页脚残留
+    for ln in tail.split('\n'):
+        t = ln.strip()
+        if t.startswith('## ') or t.startswith('>'): continue
+        for w in BAN_WORDS:
+            if w in t:
+                bad.append(f'页眉残留: {t[:40]}'); break
+    # 2 页码行残留（纯 ASCII 数字，1–3 位）。①②③ 是校注圈号，属正文，不算。
+    for ln in tail.split('\n'):
+        t = ln.strip()
+        if re.fullmatch(r'[0-9]{1,3}', t):
+            bad.append(f'页码残留: {t}')
+    # 3 图表类被切成篇
+    for h in re.findall(r'^## (.+)$', md, flags=re.M):
+        if any(w in h for w in CHART_WORDS) and '图表类' not in h:
+            seg = md.split(f'## {h}', 1)[1].split('\n## ', 1)[0]
+            if '本篇属图表类' not in seg:
+                bad.append(f'图表类成篇: {h}')
+    # 4 篇名重复
+    heads = re.findall(r'^## (.+)$', md, flags=re.M)
+    dup = {x for x in heads if heads.count(x) > 1}
+    for d in dup: bad.append(f'篇名重复: {d}')
+    # 5 空段（既无正文又非图表说明）
+    for h in heads:
+        seg = md.split(f'## {h}', 1)[1].split('\n## ', 1)[0]
+        body = [x for x in seg.split('\n') if x.strip() and not x.strip().startswith('>')]
+        if not body and '本篇属图表类' not in seg:
+            bad.append(f'空段: {h}')
+    # 6 页段越界：正文里出现「别的本子」的标题。
+    #    本包自己的标题行（如「一.《辅行诀》范志良抄本」）是正文，不算越界。
+    #    只报与本包本名不符的。
+    other = re.compile(r'^([一二三四五六七八九十]{1,3})[、.]《(.{0,20})')
+    CN = '一二三四五六七八九十'
+    NO_CN = no
+    for ln in tail.split('\n'):
+        t = ln.strip()
+        m2 = other.match(t)
+        if not m2:
+            continue
+        num = m2.group(1)
+        # OCR 常把「十五」认成「一五」，统一成标准写法再比
+        num = num.replace('一五', '十五').replace('二五', '二十五')
+        # 本包自己的序号与标题行放行（OCR 可能把本名个别字认错，如「研」→「妍」）
+        if num == NO_CN and (name[:3] in t or '辅行诀' in t or '张大昌' in t):
+            continue
+        bad.append(f'疑似他本标题: {t[:40]}')
+    return bad
+
+
 def do_zip(pack, name):
     d = os.path.join(OUT, pack)
     z = os.path.join(OUT, f'FXJ_B01_{pack}_{name}_r1.zip')
@@ -347,6 +408,13 @@ if __name__ == '__main__':
     packs = [a for a in args if a.startswith('P')] or sorted(PACKS)
     for p in packs:
         r = build(p)
+        md = open(os.path.join(OUT, p, '正文.md'), encoding='utf-8').read()
+        viol = gate(p, md, *PACKS[p][2:], name=PACKS[p][1], no=PACKS[p][0])
+        r['gate'] = 'PASS' if not viol else f'FAIL {len(viol)}'
         print(json.dumps(r, ensure_ascii=False))
+        if viol:
+            for v in viol[:5]: print('   GATE:', v)
+            print('   >>> 闸门未过，拒绝打包')
+            continue
         if '--zip' in args:
             print('  zip:', do_zip(p, r['name']))
