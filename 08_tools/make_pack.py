@@ -230,32 +230,94 @@ def build(pack):
 
     open(os.path.join(OUT, pack, '正文.md'), 'w', encoding='utf-8').write(md)
 
+    un = []
+    if missing: un.append(f'缺页 {missing}')
+    _x = [x for x in secs if x[3]]
+    if _x:
+        un.append('图表段 ' + '、'.join(f'{x[0]}(p{x[1]})' for x in _x) + ' 未纳入正文，留 03_图法图谱')
+    _lg = [(h, len(b)) for h, _, b, x in secs if len(b) > 150 and not x]
+    if _lg:
+        un.append('偏长段（未强拆）：' + '、'.join(f'{h}={n}行' for h, n in _lg) + '，本本此段未印篇题')
+    if drop_chars:
+        un.append(f'卷首目录块 {drop_chars} 字未入正文（该段为目录页）')
+
+    # ---- 包内任务书（自足，接手人不需再问） ----
+    task_md = f'''# 任务书 · {pack} · {name}
+
+包号：FXJ_B01_{pack}_{name}_r1
+范围：`辅行诀五脏用药法要传承集`（学苑出版社 2008 年 9 月第 1 版）PDF **p{s}–p{e}**，共 {e-s+1} 页。
+　　　本本为传承集上篇「传承诸本」第 {no} 种。
+
+## 一、这个包是什么
+
+已完成的交付件。收到包后**按第三节核对，不用重做**。
+
+- `正文.md`　该本全文，按篇切段，原样转录
+- `校验.tsv`　逐篇字数账 + 三项核对
+- `回执.txt`　覆盖／方法／未决 三行
+- `任务书.md`　本文件
+
+## 二、开工先验证（收包第一步）
+
+1. 打开 `正文.md`，第一行应为 `# 辅行诀 · {name}`。
+2. 第二条列表项应为 `- OCR 页段：PDF p{s}–p{e}（共 {e-s+1} 页）`。
+3. 打开 `校验.tsv`，最后一节「【核对】」里：
+   - `删除字数` 必须为 **0**
+   - `磁盘实读正文` 与 `写入正文` 必须**相等**
+   任一不符，整包退回，不要使用。
+
+**见到以下情况立即停手回报：**
+- `正文.md` 标题里的本名与本任务书包名不一致 → 包发错了
+- 校验表「删除字数」不为 0 → 切分丢字，不可用
+- 校验表缺失或缺「【核对】」节 → 包不完整
+
+## 三、验收（三步，按序）
+
+| 步 | 查什么 | 不过怎么办 |
+|---|---|---|
+| 1 | **覆盖**：`回执.txt` 第一行是否为 `p{s}–p{e} 全部 {e-s+1} 页` | 缺页则判部分交付，补派缺段 |
+| 2 | **字段**：`校验.tsv` 表头是否为「篇名／起始PDF页／源字数／成文字数／插入字数／删除字数」六列 | 表头不对，退重交 |
+| 3 | **抽字**：抽首、中、尾三篇，各取 3 行，与 OCR 原页（`04_packages/ocr/FX-022_传承集/pages/`）对照 | 有改字、补字、省字，退 |
+
+抽验只支持其检查范围内的结论，不能当全书零错。
+
+## 四、本包已知情况（别当缺陷）
+
+{chr(10).join('- ' + x for x in (un if un else ['无']))}
+
+## 五、硬规矩
+
+1. **正文一字不改。** OCR 讹字（如「辦」「胜」「日」代「曰」）原样保留。本批是原样转录层，校订属另一层。
+2. **不许补字。** 看不清就保留 OCR 原样，不许猜、不许用括号补。
+3. **图表类不在本包。** 体用图、五行互含表、散汤法、用药表等按 `30_dispatch/包界定义_第一批.md` 三节排除，归 `03_图法图谱` 另册。
+4. **篇界是机械判定。** 篇题后缀「（据标志句定位）」者为按正文标志句切的，非原书印出，引用时须注明。
+5. **不设底本。** 全项目多本并列（`06_rulings/D001_底本裁定.md`）。引用写「据某本」，不写「辅行诀原文」。
+
+## 六、出处与追溯
+
+- 源件：`10_material/19_nas/02_校勘辑校/陶弘景_辅行诀五藏用药法要传承集_学苑2008_张大昌钱超尘编.pdf`（SHA256 4dc8c9bd76112ed732f9f131fa181f9df3664bf42e9fc56c40487b3fd3d75910）
+- OCR 产物：`04_packages/ocr/FX-022_传承集/pages/p{s:04d}.txt` – `p{e:04d}.txt`
+- 生成工具：`08_tools/make_pack.py`（macOS Vision OCR，zh-Hans/zh-Hant，accurate）
+- 包界：`30_dispatch/包界定义_第一批.md`
+'''
+    open(os.path.join(OUT, pack, '任务书.md'), 'w', encoding='utf-8').write(task_md)
+
     hui = ['覆盖：p%u–p%u 全部 %u 页' % (s, e, e - s + 1),
            '方法：macOS Vision OCR（zh-Hans/zh-Hant，accurate）→ 按篇切分，未校字',
            '未决：']
-    un = []
-    if missing: un.append(f'缺页 {missing}')
-    xsecs = [x for x in secs if x[3]]
-    if xsecs:
-        un.append('图表段 ' + '、'.join(f'{x[0]}(p{x[1]})' for x in xsecs) + ' 未纳入正文，留 03_图法图谱')
-    longsecs = [(h, len(b)) for h, _, b, x in secs if len(b) > 150 and not x]
-    if longsecs:
-        un.append('偏长段（未强拆）：' + '、'.join(f'{h}={n}行' for h, n in longsecs) + '，本本此段未印篇题')
-    if drop_chars:
-        un.append(f'卷首目录块 {drop_chars} 字未入正文（该段为目录页）')
     hui.append('；'.join(un) if un else '无')
     open(os.path.join(OUT, pack, '回执.txt'), 'w', encoding='utf-8').write('\n'.join(hui) + '\n')
 
     return {'pack': pack, 'name': name, 'pages': f'{s}-{e}',
             'secs': len([x for x in secs if x[2] or x[0] != '（篇前·书名与序文）']),
-            'xsecs': len(xsecs), 'written': written_chars, 'excluded': excluded_chars,
+            'xsecs': len([x for x in secs if x[3]]), 'written': written_chars, 'excluded': excluded_chars,
             'drop': drop_chars, 'disk': disk, 'deleted': deleted, 'missing': missing}
 
 def do_zip(pack, name):
     d = os.path.join(OUT, pack)
     z = os.path.join(OUT, f'FXJ_B01_{pack}_{name}_r1.zip')
     with zipfile.ZipFile(z, 'w', zipfile.ZIP_DEFLATED) as zf:
-        for fn in ('正文.md', '校验.tsv', '回执.txt'):
+        for fn in ('任务书.md', '正文.md', '校验.tsv', '回执.txt'):
             zf.write(os.path.join(d, fn), fn)
     return z
 
