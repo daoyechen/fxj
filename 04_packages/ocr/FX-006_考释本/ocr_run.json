@@ -1,0 +1,27 @@
+{
+ "input": "/Volumes/189XXXX8728/学习/02医/辅行诀/02_校勘辑校/马继兴_敦煌古医籍考释_江西科技1988_第二扫本550页.pdf",
+ "input_sha256": "98ee721dbea0b9eb813d5b4aaf6b203c2b25a6f99557d2ea0a8d21ae26bbcaa8",
+ "stage": "ocr",
+ "tool": "vision-ocr (macOS VNRecognizeTextRequest)",
+ "tool_version": "15.7.4",
+ "config": {
+  "recognitionLanguages": [
+   "zh-Hans",
+   "zh-Hant"
+  ],
+  "recognitionLevel": "accurate",
+  "usesLanguageCorrection": false,
+  "grayscale": true
+ },
+ "pages": "41-105",
+ "total_pages": 550,
+ "run_at": "2026-12-05T08:10:19+08:00",
+ "tag": "中段定位",
+ "summary": {
+  "可用": 61,
+  "存疑": 4,
+  "不可用": 0,
+  "无字": 0,
+  "失败": 0
+ }
+}
