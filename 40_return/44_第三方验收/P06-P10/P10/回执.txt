@@ -1,0 +1,4 @@
+覆盖：p273–p275 全部 3 页
+方法：macOS Vision OCR（zh-Hans/zh-Hant，accurate）→ 按篇切分，未校字
+未决：
+无
