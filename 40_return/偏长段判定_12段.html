@@ -1,0 +1,289 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>偏长段判定 · FXJ_B01</title><style>
+:root{--bg:#faf9f7;--fg:#1a1a1a;--muted:#6b6b6b;--line:#e0ddd8;--card:#fff;--accent:#8b4513;--warn:#c0392b;--ok:#27ae60;}
+@media(prefers-color-scheme:dark){:root{--bg:#1a1a1a;--fg:#e8e6e3;--muted:#9a9a9a;--line:#333;--card:#242424;--accent:#d4a574;--warn:#e74c3c;--ok:#2ecc71;}}
+*{box-sizing:border-box}
+body{margin:0;padding:24px;background:var(--bg);color:var(--fg);font:15px/1.7 -apple-system,"PingFang SC","Songti SC",serif;}
+h1{font-size:22px;margin:0 0 6px;font-weight:600}
+.sub{color:var(--muted);font-size:13px;margin-bottom:24px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:18px 20px;margin-bottom:18px}
+.hd{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:4px}
+.pk{font-family:ui-monospace,Menlo,monospace;font-size:12px;background:var(--accent);color:#fff;padding:2px 7px;border-radius:3px}
+.nm{font-size:17px;font-weight:600}
+.meta{color:var(--muted);font-size:12px}
+.sec{margin:12px 0 6px;font-size:12px;color:var(--muted);border-left:3px solid var(--line);padding-left:8px}
+.txt{background:var(--bg);border:1px solid var(--line);border-radius:5px;padding:10px 12px;font-size:13px;line-height:1.9;max-height:180px;overflow:auto;white-space:pre-wrap;font-family:"Songti SC",serif}
+.txt.open{max-height:none}
+.mk{display:flex;gap:8px;padding:4px 8px;border-bottom:1px dashed var(--line);font-size:12.5px;align-items:flex-start}
+.mk:last-child{border-bottom:none}
+.mk .i{font-family:ui-monospace,monospace;color:var(--muted);min-width:44px;text-align:right;flex-shrink:0}
+.mk .t{font-size:10.5px;padding:1px 5px;border-radius:3px;flex-shrink:0;font-weight:500}
+.t陶曰{background:#8e44ad;color:#fff}
+.t方名{background:#2980b9;color:#fff}
+.t原文方{background:#16a085;color:#fff}
+.mk .x{font-family:"Songti SC",serif;line-height:1.6}
+.ask{margin-top:14px;padding:12px 14px;background:rgba(139,69,19,.06);border-left:3px solid var(--accent);border-radius:0 5px 5px 0;font-size:13.5px}
+.ask b{color:var(--accent)}
+.note{background:rgba(192,57,43,.07);border-left:3px solid var(--warn);padding:12px 16px;border-radius:0 6px 6px 0;margin-bottom:22px;font-size:13.5px}
+.auto{background:rgba(39,174,96,.08);border-left:3px solid var(--ok);padding:12px 16px;border-radius:0 6px 6px 0;margin-bottom:22px;font-size:13.5px}
+button{background:transparent;border:1px solid var(--line);color:var(--fg);padding:4px 12px;border-radius:4px;cursor:pointer;font-size:12px}
+button:hover{border-color:var(--accent);color:var(--accent)}
+</style></head><body>
+<h1>偏长段判定 · 12 段</h1>
+<div class="sub">FXJ_B01 传承集 21 本 · 段长超 150 行者共 12 处 · 生成于 2026-12-05</div>
+
+<div class="auto"><b>先说结论：其中 2 段不用你判。</b><br>
+P06、P14 的段内有「陶宏景曰：外感天行」标志，是我漏识别了标志句，不是篇界不明。我会自动修，你看一眼确认即可。</div>
+
+<div class="note"><b>剩 10 段要你判。</b><br>
+这些本子的后半部分<b>不印篇题、只排正文</b>，篇与篇之间没有任何印刷标记。段内有些方名行（如「小阳旦汤：」「调神汤：」）可以作为线索，但不能证明「凡方名必另起一篇」——有的是同篇内并列的方，有的是加减方。硬拆等于替古人编篇名，所以留给你。</div>
+
+
+<div class="card">
+  <div class="hd"><span class="pk">需你判</span><span class="nm">救诸劳损</span><span class="meta">226 行 · 7 处可疑分界</span></div>
+  <div class="sec">段首</div>
+  <div class="txt" id="h_P02">④ 治劳损方五首：按以下救诸劳损病方，诸本多置于救诸病误治方之后。
+⑤
+肝劳脉亟：据医理“脉”当作“筋”。另按，原稿中“劳脉”2字系后补者。
+⑥
+更上火：此3字后被删除。
+⑦</div>
+  <div class="sec">段内可疑分界（行号 · 标志类型 · 该行原文）</div>
+  <div class="txt" id="m_P02"><div class="mk"><span class="i">14</span><span class="t t方名">方名</span><span class="x">固元汤：治肾劳，精亟，阳②痿遗精，腰脚不可行动者方。</span></div><div class="mk"><span class="i">18</span><span class="t t方名">方名</span><span class="x">又复脉汤：治五脏气血衰乏，脉或结代，急当服此汤数剂，不然</span></div><div class="mk"><span class="i">27</span><span class="t t方名">方名</span><span class="x">泻肝汤：救误用吐法，其人素有痰澼，因吐气乘势作逆，犯于清</span></div><div class="mk"><span class="i">30</span><span class="t t方名">方名</span><span class="x">泻心汤：救误用下法，其人阳实，外邪乘中虚内陷，致心下痞懑，</span></div><div class="mk"><span class="i">33</span><span class="t t方名">方名</span><span class="x">泻脾汤：救发汗不当，复误用下法，致其人中寒上燥者。</span></div><div class="mk"><span class="i">49</span><span class="t t方名">方名</span><span class="x">泻肺汤：治过用温法，其人血素燥，致令吐血衄血，遗忘如狂者。</span></div><div class="mk"><span class="i">51</span><span class="t t方名">方名</span><span class="x">泻肾汤：救误用汗法，其人气虚，致令冲气上逆，悸动不安者。</span></div></div>
+  <button onclick="tg('m_P02',this)">展开全部</button>
+  <div class="sec">段尾</div>
+  <div class="txt">从心之化酸
+实者脏气未损，故但增其主君，佐气平调®之，使自化之也。
+①示意表：“示”原作“用”，后改为“示”。另按，原表中“君臣佐”3字，并“心胞相火”一
+列之边框均系红色。
+② 平调：按，“平调”之上原有“而”字，“平调”之下原有“而已”，后皆删除。</div>
+  <div class="ask"><b>要你判：</b>这一段是「一篇连排」还是「多篇并在一起」？若是多篇，请指出从哪一行起另起一篇、篇名叫什么（用原书印的篇名；没有印篇名就写「无题」）。</div>
+</div>
+<div class="card">
+  <div class="hd"><span class="pk">需你判</span><span class="nm">检录伊尹</span><span class="meta">245 行 · 1 处可疑分界</span></div>
+  <div class="sec">段首</div>
+  <div class="txt" id="h_P03">大宝也。今检录常情需用者六十首•备山中预防灾疾之用耳。口口0口口00口00000000O
+0o0oo00ooooooooooooo000”诸文字。
+此二十五味，多系疗内损诸病者，学者当识①。
+《用药法要》二十五味位次涵义表②
+木
+火</div>
+  <div class="sec">段内可疑分界（行号 · 标志类型 · 该行原文）</div>
+  <div class="txt" id="m_P03"><div class="mk"><span class="i">105</span><span class="t t方名">方名</span><span class="x">③ 牡丹：原本“牡丹”下方有“大黄”小字批示。</span></div></div>
+  <button onclick="tg('m_P03',this)">展开全部</button>
+  <div class="sec">段尾</div>
+  <div class="txt">脾劳：石膏 琅玕 硫黄 牛肉
+肺劳：硫黄 垩土赭石 狗肉
+肾劳：阳起 雄黄 石膏 猪肉
+右五方，上二味俱三两，下味作六两。五劳诸方，皆虚中夹实，
+可谓正虚则生邪实也。如建中则可治挛急，所缓肝急也。</div>
+  <div class="ask"><b>要你判：</b>这一段是「一篇连排」还是「多篇并在一起」？若是多篇，请指出从哪一行起另起一篇、篇名叫什么（用原书印的篇名；没有印篇名就写「无题」）。</div>
+</div>
+<div class="card">
+  <div class="hd"><span class="pk">需你判</span><span class="nm">检录伊尹</span><span class="meta">207 行 · 0 处可疑分界</span></div>
+  <div class="sec">段首</div>
+  <div class="txt" id="h_P05">大宝也。今检录常情需用者六十首，备山中预防灾疾之用耳。0000口口口0口口000000口
+00ooooooooooooooooooo ”诸文字。
+木
+火
+土
+金</div>
+  <div class="sec">段内可疑分界（行号 · 标志类型 · 该行原文）</div>
+  <div class="txt" id="m_P05"><div class="mk"><span class="x" style="color:var(--muted)">段内无任何方名或「陶曰」标志——整段连续正文，无内部边界线索</span></div></div>
+  <button onclick="tg('m_P05',this)">展开全部</button>
+  <div class="sec">段尾</div>
+  <div class="txt">肺劳：硫黄 垩土 赭石 狗肉
+肾劳：阳起 雄黄 石膏 猪肉
+上五方，上二味①俱三两，下三味@俱作六两。
+五劳诸方，皆虚中夹实，可谓正虚则生邪实也。如建中可治挛急，
+所缓肝急也。</div>
+  <div class="ask"><b>要你判：</b>这一段是「一篇连排」还是「多篇并在一起」？若是多篇，请指出从哪一行起另起一篇、篇名叫什么（用原书印的篇名；没有印篇名就写「无题」）。</div>
+</div>
+<div class="card">
+  <div class="hd"><span class="pk">可自动修</span><span class="nm">检录伊尹</span><span class="meta">432 行 · 18 处可疑分界</span></div>
+  <div class="sec">段首</div>
+  <div class="txt" id="h_P06">大宝也。今检录常情需用者六十首，备山中预防 疾之用耳。 口口口口00口 00000000
+0o00o00ooooooooooooo 0 ”诸文字.
+② 五味：原本脱，据它本补。
+陶宏景曰①：外感天行，经方之治，有二旦、四神、六合大小等
+汤。昔南阳张机，依此诸方，撰为《伤寒论》一部，疗治明悉，后学
+咸尊奉之。山林僻居，仓卒难防，外感之疾，日数传变，生死往往在</div>
+  <div class="sec">段内可疑分界（行号 · 标志类型 · 该行原文）</div>
+  <div class="txt" id="m_P06"><div class="mk"><span class="i">3</span><span class="t t陶曰">陶曰</span><span class="x">陶宏景曰①：外感天行，经方之治，有二旦、四神、六合大小等</span></div><div class="mk"><span class="i">7</span><span class="t t方名">方名</span><span class="x">小阳旦汤：治天行发热，汗自出而恶风，鼻鸣干呕者。</span></div><div class="mk"><span class="i">12</span><span class="t t方名">方名</span><span class="x">小阴旦汤：治天行身热，汗出，头目痛，腹中痛，干呕，下利者。</span></div><div class="mk"><span class="i">16</span><span class="t t方名">方名</span><span class="x">大阳旦汤：治凡病自汗出不止，气息惙惙，身无力怯，受风凉，</span></div><div class="mk"><span class="i">22</span><span class="t t方名">方名</span><span class="x">大阴旦汤：治凡病头目眩，咽中干，干呕，食不下，心中烦满，</span></div><div class="mk"><span class="i">28</span><span class="t t方名">方名</span><span class="x">小青龙汤：洽天行发热，恶寒，汗不出而喘，周身痛疼，脉紧者方。</span></div><div class="mk"><span class="i">33</span><span class="t t方名">方名</span><span class="x">大青龙汤：治天行，表不解，心下有水气，干呕，发热而喘咳不已者。</span></div><div class="mk"><span class="i">37</span><span class="t t方名">方名</span><span class="x">小白虎汤：治天行热病，大汗出不止，口舌干燥①，饮水数升不</span></div><div class="mk"><span class="i">42</span><span class="t t方名">方名</span><span class="x">大白虎汤：治天行热病，心中烦热，时自汗出，口舌干，渴欲饮</span></div><div class="mk"><span class="i">48</span><span class="t t方名">方名</span><span class="x">小朱雀汤：治天行热病，心气不足，内生烦热，坐卧不安，时下</span></div><div class="mk"><span class="i">55</span><span class="t t方名">方名</span><span class="x">大朱雀汤：治天行，恶毒痢，下纯血，日四五升，弱瘦如柴，心</span></div><div class="mk"><span class="i">60</span><span class="t t方名">方名</span><span class="x">小玄武汤：治天行病，肾气不足，内生虚寒，小便不利，腹中痛，</span></div><div class="mk"><span class="i">65</span><span class="t t方名">方名</span><span class="x">大玄武汤：治肾气虚疲，少腹中冷，腰背沉重，四支清，小便不</span></div><div class="mk"><span class="i">70</span><span class="t t方名">方名</span><span class="x">小勾陈汤：治天行热病，脾气不足，饮食不化，腹痛下利方。</span></div><div class="mk"><span class="i">73</span><span class="t t方名">方名</span><span class="x">大勾陈汤：治天行热病，脾气虚，邪气人里，腹中雷鸣切痛，呕</span></div><div class="mk"><span class="i">78</span><span class="t t方名">方名</span><span class="x">小螣蛇汤：治天行热病，胃气素实，邪气不除，腹满而喘，汗出</span></div><div class="mk"><span class="i">82</span><span class="t t方名">方名</span><span class="x">大腾蛇汤：治天行热病，邪热不除，大府闷结，腹中大满实，汗</span></div><div class="mk"><span class="i">115</span><span class="t t陶曰">陶曰</span><span class="x">陶隐居曰：此图乃《汤液经法》尽要之妙，学者能熟悉之，医道毕也。</span></div></div>
+  <button onclick="tg('m_P06',this)">展开全部</button>
+  <div class="sec">段尾</div>
+  <div class="txt">上五方，上三味俱三两，下味作六两。
+五劳诸方，皆虚中加实，可谓正虚则生邪实也。如建中则可治挛
+急，所谓缓肝急也。
+① 大泻诸散汤法：观此下所列之方，与其说散文抄写，毋宁说更像表格。今加栏线以整齐其形
+制。</div>
+  <div class="ask"><b>要你判：</b>这一段是「一篇连排」还是「多篇并在一起」？若是多篇，请指出从哪一行起另起一篇、篇名叫什么（用原书印的篇名；没有印篇名就写「无题」）。</div>
+</div>
+<div class="card">
+  <div class="hd"><span class="pk">需你判</span><span class="nm">检录伊尹</span><span class="meta">229 行 · 0 处可疑分界</span></div>
+  <div class="sec">段首</div>
+  <div class="txt" id="h_P07">大室也。今检录常情需用者六十首，备山中预防灾疾之用耳。 口口口口口口口口00000000
+000oooooooooooooooooo00” 诸文字.
+② 厚朴：原本“厚朴”右侧有“生姜”2字。
+木辛
+火咸
+土甘</div>
+  <div class="sec">段内可疑分界（行号 · 标志类型 · 该行原文）</div>
+  <div class="txt" id="m_P07"><div class="mk"><span class="x" style="color:var(--muted)">段内无任何方名或「陶曰」标志——整段连续正文，无内部边界线索</span></div></div>
+  <button onclick="tg('m_P07',this)">展开全部</button>
+  <div class="sec">段尾</div>
+  <div class="txt">①诸补方：原抄本误作“诸泻方”，据衣之镖抄本改。
+肺劳：硫黄 垩土 赭石 狗肉
+肾劳：阳起 雄黄 石膏 猪肉
+此五方，上二味俱三两，下三味俱作六两。五劳诸方，皆虚中
+夹实，可谓正虚则生邪实也。如建中可治挛急，所缓肝急也。</div>
+  <div class="ask"><b>要你判：</b>这一段是「一篇连排」还是「多篇并在一起」？若是多篇，请指出从哪一行起另起一篇、篇名叫什么（用原书印的篇名；没有印篇名就写「无题」）。</div>
+</div>
+<div class="card">
+  <div class="hd"><span class="pk">需你判</span><span class="nm">救诸劳损</span><span class="meta">226 行 · 15 处可疑分界</span></div>
+  <div class="sec">段首</div>
+  <div class="txt" id="h_P09">治劳损方：按以下救诸劳损病方各本皆置于救诸病误治方之后。
+它：原误作“文”，今正之。
+论：原误作“洗”，今正之。
+调神汤：治虚劳，心中烦悸，惙惙气短，时吐衄血出，神识迷
+妄0方。
+生地三两，切 苦苣三两、切 甘草炙，六两 大黄熬，三两</div>
+  <div class="sec">段内可疑分界（行号 · 标志类型 · 该行原文）</div>
+  <div class="txt" id="m_P09"><div class="mk"><span class="i">3</span><span class="t t方名">方名</span><span class="x">调神汤：治虚劳，心中烦悸，惙惙气短，时吐衄血出，神识迷</span></div><div class="mk"><span class="i">10</span><span class="t t方名">方名</span><span class="x">建中汤：治虚劳，腹中挛急，四肢无力方。</span></div><div class="mk"><span class="i">15</span><span class="t t方名">方名</span><span class="x">凝息汤：治虚劳，胸中懊烦，汗出气逆方。</span></div><div class="mk"><span class="i">18</span><span class="t t方名">方名</span><span class="x">固元汤：治虚劳，腹痛，下利赤白不止②方。</span></div><div class="mk"><span class="i">22</span><span class="t t方名">方名</span><span class="x">大泻肝汤方：治血气素盛，内有瘀®滞，或过用吐法，或酒醉，或</span></div><div class="mk"><span class="i">27</span><span class="t t方名">方名</span><span class="x">大泻心汤：治误用下法，其人阳气实，外邪内陷人，致心下痞，</span></div><div class="mk"><span class="i">36</span><span class="t t方名">方名</span><span class="x">五泻大汤方：按以下救诸病误治方各本皆置于救诸劳损病方之前。</span></div><div class="mk"><span class="i">43</span><span class="t t方名">方名</span><span class="x">大泻脾汤：治误服过冷药，其人卫①阳不行，致腹中满②胀，气从</span></div><div class="mk"><span class="i">48</span><span class="t t方名">方名</span><span class="x">大泻肺汤：治误用火法，其津液素少，血燥致生肺痿，胸中痞而</span></div><div class="mk"><span class="i">53</span><span class="t t方名">方名</span><span class="x">大泻肾汤：误服汗，其人血气素虚，冲气盛，致令其人心中动悸，</span></div><div class="mk"><span class="i">207</span><span class="t t方名">方名</span><span class="x">小泻肝汤：芍药治挛急，枳实治胁下满，干姜治腹中痛。呕者加生</span></div><div class="mk"><span class="i">210</span><span class="t t方名">方名</span><span class="x">小泻心汤：黄连治不安，黄芩治烦搅，大黄治痞实。气噫者加生</span></div><div class="mk"><span class="i">213</span><span class="t t方名">方名</span><span class="x">小泻脾汤：附子治四肢冷虚，干姜治腹中痛，甘草缓急迫。腹痛</span></div><div class="mk"><span class="i">216</span><span class="t t方名">方名</span><span class="x">小泻肺汤：葶苈治胸中水，大黄治迫急，枳实治痞胀。喉中鸡声</span></div><div class="mk"><span class="i">219</span><span class="t t方名">方名</span><span class="x">小泻肾汤：茯苓治积水小便不利，甘草缓急腰痛，黄芩失血。目</span></div></div>
+  <button onclick="tg('m_P09',this)">展开全部</button>
+  <div class="sec">段尾</div>
+  <div class="txt">加大黄一两；小便不利者加枳实一两。又二条：茎中痛加瞿麦一两；头痛
+加桂心一两②。
+① 泽泻：原作“泽夕”，今正之。
+② 桂心一两：此下原抄本有“汉元狩铸五铢钱，铜重如制，每校实重，清称七分五厘。古称一
+两二十四铢，实抵今称三钱六分”一条，此非《辅行诀》文。</div>
+  <div class="ask"><b>要你判：</b>这一段是「一篇连排」还是「多篇并在一起」？若是多篇，请指出从哪一行起另起一篇、篇名叫什么（用原书印的篇名；没有印篇名就写「无题」）。</div>
+</div>
+<div class="card">
+  <div class="hd"><span class="pk">需你判</span><span class="nm">救诸劳损</span><span class="meta">180 行 · 8 处可疑分界</span></div>
+  <div class="sec">段首</div>
+  <div class="txt" id="h_P11">陶云：经方有救诸劳损病方五首，然综观其意趣，盖亦不外虚候
+之方加增而已。录出以备修真之辅，拯人之危也。然其方意源妙，非
+俗浅所识。缘损其脏气互乘，每挟滞实，药味寒热并行，补泻相参，
+先圣遗奥，出人意表。汉晋已还，诸名医辈，张机、卫犯、华佗、吴
+普、皇甫玄晏、支法师、葛稚川、范将军等，皆当代名贤，咸师式此
+① 煮取三升：原本脱失，据它本补。</div>
+  <div class="sec">段内可疑分界（行号 · 标志类型 · 该行原文）</div>
+  <div class="txt" id="m_P11"><div class="mk"><span class="i">0</span><span class="t t陶曰">陶曰</span><span class="x">陶云：经方有救诸劳损病方五首，然综观其意趣，盖亦不外虚候</span></div><div class="mk"><span class="i">9</span><span class="t t方名">方名</span><span class="x">养生补肝汤：治肝虚，筋急，腹中坚澼，大便闭塞方。</span></div><div class="mk"><span class="i">17</span><span class="t t方名">方名</span><span class="x">调神补心汤：洽心劳，脉亟，心中烦，神识荒忽方。</span></div><div class="mk"><span class="i">22</span><span class="t t方名">方名</span><span class="x">建中补脾汤：治脾虚，肉极，羸瘦如柴，腹中拘急，四肢无力方。</span></div><div class="mk"><span class="i">26</span><span class="t t方名">方名</span><span class="x">宁气补肺汤：治肺虚⑨，气亟，烦热，汗出，口舌渴燥方。</span></div><div class="mk"><span class="i">30</span><span class="t t方名">方名</span><span class="x">固元补肾汤：治肾虚，精亟，遗精④，失溺，气乏无力，不可动</span></div><div class="mk"><span class="i">43</span><span class="t t陶曰">陶曰</span><span class="x">陶隐居云：依彼《神农本草经》及《桐君采药录》，上、中、下三</span></div><div class="mk"><span class="i">126</span><span class="t t陶曰">陶曰</span><span class="x">陶隐居曰：此图乃《汤液经法》尽要之妙，学者能谙于此，则医</span></div></div>
+  <button onclick="tg('m_P11',this)">展开全部</button>
+  <div class="sec">段尾</div>
+  <div class="txt">五行五味者，无不遂循而述之，莫敢非背。独陶氏于千载之下，明体
+用以证其讹，验施用而知其非。夫善言不辨，辨言不善。弘景源得老
+氏之旨欤，阴阳五行易蹈空谈，陶氏一②力求实，细阅此图，即今日以
+科学观，点分析®之，亦不能④否认其功，史书称弘景沟山中宰相，真无
+愧色。</div>
+  <div class="ask"><b>要你判：</b>这一段是「一篇连排」还是「多篇并在一起」？若是多篇，请指出从哪一行起另起一篇、篇名叫什么（用原书印的篇名；没有印篇名就写「无题」）。</div>
+</div>
+<div class="card">
+  <div class="hd"><span class="pk">需你判</span><span class="nm">检录伊尹</span><span class="meta">284 行 · 1 处可疑分界</span></div>
+  <div class="sec">段首</div>
+  <div class="txt" id="h_P13">家之规范，苍生护命之大宝也。今检录常情需用者六十首，备山中预
+防灾疾之用耳。检用诸药之要者，可默契经方之旨焉。经云：在天成
+象④，在地成形。天有五气，化生五味，五味之变，不可胜数。今者约
+列二十五种，以明五行互含之迹，以明五味变化之用。如左：
+①
+②</div>
+  <div class="sec">段内可疑分界（行号 · 标志类型 · 该行原文）</div>
+  <div class="txt" id="m_P13"><div class="mk"><span class="i">24</span><span class="t t陶曰">陶曰</span><span class="x">陶隐居曰：此图乃《汤液经法》尽要之妙，学者能谙于此，医道</span></div></div>
+  <button onclick="tg('m_P13',this)">展开全部</button>
+  <div class="sec">段尾</div>
+  <div class="txt">脾劳：石膏、琅玕、硫黄各三两，牛肉六两。
+肺劳：硫黄、垩土、赭石各三两，狗肉六两。
+肾劳：阳起石、雄黄、石膏各三两，猪肉六两。
+五劳诸证，皆虚中夹实，所谓正虚则邪实生也。如建中则可治挛
+急，所缓肝急也。</div>
+  <div class="ask"><b>要你判：</b>这一段是「一篇连排」还是「多篇并在一起」？若是多篇，请指出从哪一行起另起一篇、篇名叫什么（用原书印的篇名；没有印篇名就写「无题」）。</div>
+</div>
+<div class="card">
+  <div class="hd"><span class="pk">可自动修</span><span class="nm">外感天行</span><span class="meta">367 行 · 18 处可疑分界</span></div>
+  <div class="sec">段首</div>
+  <div class="txt" id="h_P14">陶宏景曰：外感天行，经方之治，有二旦、四神、六合大小等汤。
+昔南阳张玑，依此诸方，撰为《伤寒论》一部，疗治明悉，后学咸尊
+奉之。山林僻居，仓卒难防，外感之疾，日数传变，生死往往在三五
+日，岂可疏而不识也！今亦录其要者如下：
+小阳旦汤：治天行发热，汗自出而恶风，鼻鸣干呕者。
+桂枝三两 芍药三两 生姜切，三两 甘草二两 大枣十二枚</div>
+  <div class="sec">段内可疑分界（行号 · 标志类型 · 该行原文）</div>
+  <div class="txt" id="m_P14"><div class="mk"><span class="i">0</span><span class="t t陶曰">陶曰</span><span class="x">陶宏景曰：外感天行，经方之治，有二旦、四神、六合大小等汤。</span></div><div class="mk"><span class="i">4</span><span class="t t方名">方名</span><span class="x">小阳旦汤：治天行发热，汗自出而恶风，鼻鸣干呕者。</span></div><div class="mk"><span class="i">9</span><span class="t t方名">方名</span><span class="x">大阳旦汤：治凡病自汗出不止，气息惙惙，身无力怯，受风凉，</span></div><div class="mk"><span class="i">16</span><span class="t t方名">方名</span><span class="x">小阴旦汤：天行身热，汗出，头目痛，腹中痛，干呕，下利者。</span></div><div class="mk"><span class="i">20</span><span class="t t方名">方名</span><span class="x">大阴旦汤：治凡病头目眩，咽中干，干呕，食不下，心中烦满，</span></div><div class="mk"><span class="i">30</span><span class="t t方名">方名</span><span class="x">小青龙汤：治天行发热，恶寒，汗不®出而喘，周身痛疼，脉紧</span></div><div class="mk"><span class="i">35</span><span class="t t方名">方名</span><span class="x">大青龙汤：治天行，表不解，心下有水气，干呕，发热而喘咳不</span></div><div class="mk"><span class="i">40</span><span class="t t方名">方名</span><span class="x">小自虎汤：洽天行热病，大汗出不止，口舌干燥，饮水数升不已，</span></div><div class="mk"><span class="i">45</span><span class="t t方名">方名</span><span class="x">大白虎汤：治天行热病，心中烦热，时自汗出，口苦舌干（燥），</span></div><div class="mk"><span class="i">53</span><span class="t t方名">方名</span><span class="x">小朱雀汤：治天行热病，心气不足，内生烦热，坐卧不安，时下</span></div><div class="mk"><span class="i">58</span><span class="t t方名">方名</span><span class="x">大朱雀汤：治天行，恶毒痢，下纯血，日四五升，弱瘦如柴，心</span></div><div class="mk"><span class="i">63</span><span class="t t方名">方名</span><span class="x">小玄武汤：治天行，肾气不足，内生虚寒，小便不利，腹中痛，</span></div><div class="mk"><span class="i">68</span><span class="t t方名">方名</span><span class="x">大玄武汤：治肾气虚疲，少腹中冷，腰背沉重，四支清，小便不</span></div><div class="mk"><span class="i">75</span><span class="t t方名">方名</span><span class="x">小勾陈汤：治天行热病，脾气不足，饮食不化，腹痛下利方。</span></div><div class="mk"><span class="i">83</span><span class="t t方名">方名</span><span class="x">大勾陈汤：治天行病，脾气虚，邪气入里，腹中雷鸣切痛，呕吐</span></div><div class="mk"><span class="i">89</span><span class="t t方名">方名</span><span class="x">小螣蛇汤：治天行热病，胃气素实，邪气不除，腹满而喘，汗出</span></div><div class="mk"><span class="i">94</span><span class="t t方名">方名</span><span class="x">大螣蛇汤：治天行热病，邪热不除，大府閟结，腹中大满实（不</span></div><div class="mk"><span class="i">99</span><span class="t t陶曰">陶曰</span><span class="x">陶宏景曰：阳旦者，升阳之方，以黄芪主；阴旦者，生⑨阴之</span></div></div>
+  <button onclick="tg('m_P14',this)">展开全部</button>
+  <div class="sec">段尾</div>
+  <div class="txt">泽泻
+桂枝
+干姜
+寸
+附子</div>
+  <div class="ask"><b>要你判：</b>这一段是「一篇连排」还是「多篇并在一起」？若是多篇，请指出从哪一行起另起一篇、篇名叫什么（用原书印的篇名；没有印篇名就写「无题」）。</div>
+</div>
+<div class="card">
+  <div class="hd"><span class="pk">需你判</span><span class="nm">检录伊尹</span><span class="meta">210 行 · 0 处可疑分界</span></div>
+  <div class="sec">段首</div>
+  <div class="txt" id="h_P16">大宝也。今检录常情需用者六十首，备山中预防灾疾之用耳。口0口口口口00口0000000O
+00000000000000000000000检用”诸文字，原本“度”下亦有缺字待补标志，
+但未子补完。
+② 此二十五味：原本此下似经人补出 “为诸药之精”5字。
+③当：原本下似经人补出“深契”2字。
+今将金石药所属五行，列表如下：</div>
+  <div class="sec">段内可疑分界（行号 · 标志类型 · 该行原文）</div>
+  <div class="txt" id="m_P16"><div class="mk"><span class="x" style="color:var(--muted)">段内无任何方名或「陶曰」标志——整段连续正文，无内部边界线索</span></div></div>
+  <button onclick="tg('m_P16',this)">展开全部</button>
+  <div class="sec">段尾</div>
+  <div class="txt">肺劳：硫黄、垩土、赭石各三两，狗肉六两。
+肾劳：阳起石、雄黄、石膏各三两，猪肉六两。
+五劳诸方，皆虚中夹实，所谓正虚则生邪实也。如建中则可治挛
+急，所缓肝急也。
+主于补泻者为君，数量同于君非主故臣，从于佐监者为佐使。</div>
+  <div class="ask"><b>要你判：</b>这一段是「一篇连排」还是「多篇并在一起」？若是多篇，请指出从哪一行起另起一篇、篇名叫什么（用原书印的篇名；没有印篇名就写「无题」）。</div>
+</div>
+<div class="card">
+  <div class="hd"><span class="pk">需你判</span><span class="nm">救诸劳损</span><span class="meta">198 行 · 15 处可疑分界</span></div>
+  <div class="sec">段首</div>
+  <div class="txt" id="h_P17">④ 治劳损方五首：按以下救诸劳损病方，诸本多置于救诸病误治方之后。
+内，折榆枝长尺余者数枚，搅令油药相得即止，乘温分三服。若加桂
+枝、细辛即大汤。
+调神汤①：治虚劳，心中烦悸，惙惙气短，时吐衄血出，神识迷
+妄②方。
+生地三两场 苦苣三两切 甘草我六两 大黄熬三两 栗十枚打去皮 麦酒二升</div>
+  <div class="sec">段内可疑分界（行号 · 标志类型 · 该行原文）</div>
+  <div class="txt" id="m_P17"><div class="mk"><span class="i">19</span><span class="t t方名">方名</span><span class="x">大泻肝汤方：治血气素盛，内有淤滞，或过用吐法，或以酒醉，</span></div><div class="mk"><span class="i">22</span><span class="t t方名">方名</span><span class="x">① 调神汤：此方对应页眉处批注“治心室扩大供血不全而血压高加酸枣根效（有极端失眠者更</span></div><div class="mk"><span class="i">25</span><span class="t t方名">方名</span><span class="x">③ 建中汤：此方对应页眉处批注“加人参、黄芪即为大汤”9字。</span></div><div class="mk"><span class="i">26</span><span class="t t方名">方名</span><span class="x">④凝息汤：此方对应页眉处批注“加萸肉、麦冬即大汤”8字。</span></div><div class="mk"><span class="i">28</span><span class="t t方名">方名</span><span class="x">⑥ 固元汤：此方对应页眉处批注“加白术、地即大汤”7字。</span></div><div class="mk"><span class="i">29</span><span class="t t方名">方名</span><span class="x">⑦ 五泻大汤方：按以下救诸病误治方，它本多置于救诸劳损病方之前。</span></div><div class="mk"><span class="i">33</span><span class="t t方名">方名</span><span class="x">大泻心汤：治误用下法，其人阳气实，外邪内陷人，致心下痞，</span></div><div class="mk"><span class="i">38</span><span class="t t方名">方名</span><span class="x">大泻脾汤：治误服过冷药，其人卫阳不行，致腹中懑胀，气从内</span></div><div class="mk"><span class="i">43</span><span class="t t方名">方名</span><span class="x">大泻肺汤：治误用火法，其津液素少，血燥致生肺痿，胸中痞而</span></div><div class="mk"><span class="i">48</span><span class="t t方名">方名</span><span class="x">大泻肾汤：误服汗法，其人血气素虚，冲气盛，致令其人心中动</span></div><div class="mk"><span class="i">178</span><span class="t t方名">方名</span><span class="x">小泻肝汤：此条上有一红色小圈标志“O”。</span></div><div class="mk"><span class="i">188</span><span class="t t方名">方名</span><span class="x">小泻肺汤：葶力治胸中水，大黄治迫急，枳实治痞胀。喉中水鸡</span></div><div class="mk"><span class="i">191</span><span class="t t方名">方名</span><span class="x">小泻肾汤：茯苓积水小便不利，甘草缓急腰痛，黄芩失血。目下</span></div><div class="mk"><span class="i">195</span><span class="t t方名">方名</span><span class="x">① 小泻心汤：此条上有一红色小圈标志“O”。</span></div><div class="mk"><span class="i">196</span><span class="t t方名">方名</span><span class="x">② 小泻脾汤：此条上有一红色小圈标志 “O”。</span></div></div>
+  <button onclick="tg('m_P17',this)">展开全部</button>
+  <div class="sec">段尾</div>
+  <div class="txt">者加大黄一两；小便不利加枳实一两。又二条：茎中痛加瞿麦一两；
+头痛加桂心一两。
+① 小泻心汤：此条上有一红色小圈标志“O”。
+② 小泻脾汤：此条上有一红色小圈标志 “O”。
+③ 头：此字后被删除。</div>
+  <div class="ask"><b>要你判：</b>这一段是「一篇连排」还是「多篇并在一起」？若是多篇，请指出从哪一行起另起一篇、篇名叫什么（用原书印的篇名；没有印篇名就写「无题」）。</div>
+</div>
+<div class="card">
+  <div class="hd"><span class="pk">需你判</span><span class="nm">辨肾脏</span><span class="meta">161 行 · 4 处可疑分界</span></div>
+  <div class="sec">段首</div>
+  <div class="txt" id="h_P19">辨肾脏病证文并方
+【原文】肾虚则厥逆；实则腹满，面色正黑，泾溲不利®。
+注释：此陶氏抉要而撰者，大抵《灵枢•本神》之文，而有异。
+【原文】肾病者，必腹大胫肿，身重嗜寝。虚则腰中痛，大腹小腹
+痛，尻阴股膝挛，髀胻足皆痛①。
+注释：引文见《素问•脏气法时论》原系于肺条下。尻阴至足皆</div>
+  <div class="sec">段内可疑分界（行号 · 标志类型 · 该行原文）</div>
+  <div class="txt" id="m_P19"><div class="mk"><span class="i">25</span><span class="t t方名">方名</span><span class="x">【原文】小泻肾汤：治小便赤少，少腹满，时足肿者方。</span></div><div class="mk"><span class="i">30</span><span class="t t方名">方名</span><span class="x">【原文】大泻肾汤：治小便赤少，或时溺血，少腹迫满而痛，腰中</span></div><div class="mk"><span class="i">36</span><span class="t t方名">方名</span><span class="x">【原文】小补肾汤：洽精气虚少，骨蒸羸瘦，脉駃者方。</span></div><div class="mk"><span class="i">46</span><span class="t t方名">方名</span><span class="x">【原文】大补肾汤：治精气虚少，腰痛，骨萎，不可行走，虚热冲</span></div></div>
+  <button onclick="tg('m_P19',this)">展开全部</button>
+  <div class="sec">段尾</div>
+  <div class="txt">上表合左半即大补汤，补
+子扶母，制贼伏侮者也。
+大枣为脾果，见于损方内，豉仅数
+见。代豬石药，不宜与草品为伍，又见于
+石药，表内，恐系简错者。</div>
+  <div class="ask"><b>要你判：</b>这一段是「一篇连排」还是「多篇并在一起」？若是多篇，请指出从哪一行起另起一篇、篇名叫什么（用原书印的篇名；没有印篇名就写「无题」）。</div>
+</div>
+
+<div class="note" style="margin-top:26px">
+<b>怎么回我：</b>按段列一句就行，例如——<br>
+<code>P02 救诸劳损：从第 14 行「固元汤」起另起一篇，篇名无题；第 27 行「泻肝汤」起是第三篇，篇名无题。</code><br>
+或者更省事：<code>P02 一篇；P03 两篇（第 N 行起）；P05 一篇……</code>
+</div>
+<script>
+function tg(id,btn){const e=document.getElementById(id);e.classList.toggle('open');btn.textContent=e.classList.contains('open')?'收起':'展开全部';}
+</script></body></html>
