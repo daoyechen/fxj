@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "project": "辅行诀脏腑用药法要",
+  "abbr": "FXJ",
+  "spaceId": "ivMS4hRGgO2tfZVKLfIMGp",
+  "spaceName": "辅行诀派发",
+  "batch": 1,
+  "batches": {
+    "1": {
+      "desc": "传承集上篇 21 种抄本切分",
+      "dispatch": "DwGWQ0LVYW1Vv9SUJtq2Oc",
+      "return": "LiQ3BfTAym77IL8mzFNbia",
+      "archive": "W9mofM42BHeNwnMIMPQVOI"
+    }
+  },
+  "archiveSub": {
+    "dispatch": "fAiH3e9mHixkGnQtRftVpx",
+    "return": "ymbBTeTJG76nQEFBob9lFC",
+    "old": "qu5KWYEj22QfwEkLb5uJeX"
+  },
+  "voided": [],
+  "updatedAt": "2026-12-06T01:59:24+08:00"
+}

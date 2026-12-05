@@ -253,6 +253,15 @@ def build(pack):
     if drop_chars:
         un.append(f'卷首目录块 {drop_chars} 字未入正文（该段为目录页）')
 
+    # ---- 回传须知（规程 3.5：包根第一层，五行以内，只把承接人推到正确位置） ----
+    notice = f'''交四样：任务书.md 已在此包内，正文.md／校验.tsv／回执.txt 随包
+不必重做，按任务书第三节核对
+覆盖不全必须写明到哪一页
+第 3 步要对 OCR 原页，原页在资料库「FXJ1派发」的 FXJ_OCR原页 包里
+回执有问题写在回执.txt 的「未决」一行
+'''
+    open(os.path.join(OUT, pack, '回传须知.txt'), 'w', encoding='utf-8').write(notice)
+
     # ---- 包内任务书（自足，接手人不需再问） ----
     task_md = f'''# 任务书 · {pack} · {name}
 
@@ -399,7 +408,7 @@ def do_zip(pack, name):
     d = os.path.join(OUT, pack)
     z = os.path.join(OUT, f'FXJ_B01_{pack}_{name}_r1.zip')
     with zipfile.ZipFile(z, 'w', zipfile.ZIP_DEFLATED) as zf:
-        for fn in ('任务书.md', '正文.md', '校验.tsv', '回执.txt'):
+        for fn in ('回传须知.txt', '任务书.md', '正文.md', '校验.tsv', '回执.txt'):
             zf.write(os.path.join(d, fn), fn)
     return z
 

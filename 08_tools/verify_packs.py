@@ -78,7 +78,7 @@ def main():
         if zf.testzip() is not None:
             res['fails'].append('第1遍: ZIP CRC 校验失败')
         names = set(zf.namelist())
-        need = {'任务书.md', '正文.md', '校验.tsv', '回执.txt'}
+        need = {'回传须知.txt', '任务书.md', '正文.md', '校验.tsv', '回执.txt'}
         miss = need - names
         if miss:
             res['fails'].append(f'第1遍: 缺文件 {sorted(miss)}')
