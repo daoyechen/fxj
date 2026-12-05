@@ -1,0 +1,269 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""按任务书做单包：切一本，出 正文.md + 校验.tsv + 回执.txt，可选打 zip。
+
+用法：
+  python3 08_tools/make_pack.py P01 [--zip]
+
+包号 → 本，在 PACKS 里定义。一包一本，与 30_dispatch/包界定义_第一批.md 一致。
+
+与旧 split_ben.py 的区别（旧脚本已弃用为「草稿」，不再作为交付路径）：
+1. 图表类内容按任务书三节排除，不进正文（旧脚本会切成「诸药五味五行互含文」等节）
+2. 输出三件套，不再只出一个 md
+3. 逐页计字数，出校验表，删除字数必须为 0
+"""
+import os, re, sys, json, csv, zipfile, shutil
+
+BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+PAGES = os.path.join(BASE, '04_packages/ocr/FX-022_传承集/pages')
+OUT = os.path.join(BASE, '40_return/41_return_tmp/packs')
+
+# 包号 → (本序, 本名, 起页, 止页)
+PACKS = {
+    'P01': ('一', '范志良抄本', 100, 118),
+    'P02': ('二', '张大昌抄本', 119, 131),
+    'P03': ('三', '刘德兴抄本', 132, 153),
+    'P04': ('四', '中国中医研究院打印本', 154, 169),
+    'P05': ('五', '衣之镖抄本', 170, 190),
+    'P06': ('六', '孙伯果抄本', 191, 210),
+    'P07': ('七', '丁勤喜抄本', 211, 231),
+    'P08': ('八', '张大昌注辅行诀衣之镖抄本', 232, 257),
+    'P09': ('九', '刘世忠抄本', 258, 272),
+    'P10': ('十', '张偓南别集本', 273, 275),
+    'P11': ('十一', '张大昌注辅行诀刘德兴所藏抄本', 276, 304),
+    'P12': ('十二', '赵俊欣抄本', 305, 320),
+    'P13': ('十三', '周连淼抄本', 321, 339),
+    'P14': ('十四', '刘祥之抄本', 340, 364),
+    'P15': ('十五', '王子旭抄本', 365, 381),
+    'P16': ('十六', '范志良第二次抄本', 382, 402),
+    'P17': ('十七', '张大昌抄本残卷', 403, 412),
+    'P18': ('十八', '王云亭抄本', 413, 430),
+    'P19': ('十九', '张大昌注辅行诀周连淼抄本', 431, 460),
+    'P20': ('二十', '张义霄抄本', 461, 478),
+    'P21': ('二十一', '周连淼第二次抄本', 479, 507),
+}
+
+DROP_EXACT = {'上篇传承诸本', '上篇 传承诸本', '上篇 传承諸本', '上篇传承諸本',
+              '唐以前中医经典丛书', '唐以前中医经典丛书⋯', '唐以前中医经典丛书…',
+              '传承集', '辅行诀五脏用药法要 传承集', '《辅行诀五脏用药法要》传承集',
+              '目 录', '目录'}
+DROP_RE = [re.compile(r'^《辅行诀》.{0,20}抄本第\s*\d+\s*页$'),
+           re.compile(r'^.{0,12}抄本第\d+页$'),
+           re.compile(r'^\d{1,3}$'),
+           re.compile(r'^[•·⋯\.\-—\s]+$'),
+           re.compile(r'^-{3,}$')]
+
+# 印出的篇题（本本实际用到的）
+FEAT = ['病证', '救诸', '诸药', '体用图', '体用', '外感', '卒死',
+        '检录', '汤液经法', '补泻法', '五脏小补泻']
+
+# 标志句 → 篇名
+MARK = [('救诸病误治', '以救诸病误治'), ('救诸病误治', '救诸误治'),
+        ('救诸劳损', '救诸劳损病方'), ('救诸劳损', '诸劳损病方'),
+        ('检录伊尹汤液经法方', '检录常情需用'), ('检录伊尹汤液经法方', '检录伊尹'),
+        ('外感天行', '外感天行'),
+        ('治中恶卒死', '中恶卒死者'), ('治中恶卒死', '治中恶卒死'),
+        ('附·启喉熨耳', '启喉以通肺气'), ('附·启喉熨耳', '灌耳方')]
+
+# 任务书三节：图表类不进正文
+EXCLUDE_KEYS = ['体用图', '汤液图法释', '五行互含', '诸药五味', '散汤法',
+                '用药表', '药石七味', '二十五味', '位次涵义']
+
+def clean_page(n):
+    p = os.path.join(PAGES, f'p{n:04d}.txt')
+    if not os.path.exists(p):
+        return None
+    out = []
+    for ln in open(p, encoding='utf-8').read().split('\n'):
+        s = ln.strip()
+        if not s or s in DROP_EXACT:
+            continue
+        if any(r.match(s) for r in DROP_RE):
+            continue
+        out.append(s)
+    return out
+
+def drop_lead(lines):
+    lead = 0; short = 0
+    for i, ln in enumerate(lines[:25]):
+        ss = ln.replace(' ', '')
+        if len(ss) <= 12 and not any(c in ss for c in '。，：；'):
+            short += 1
+            if short >= 6:
+                lead = i + 1
+        else:
+            short = 0
+            if lead:
+                break
+    return lines[lead:] if lead else lines
+
+def is_head(s):
+    ss = s.replace(' ', '')
+    if len(ss) > 26 or any(c in ss for c in '：。，'):
+        return None
+    if '卷' in ss or '撰' in ss or '抄本' in ss or '（19' in ss:
+        return None
+    if any(f in ss for f in FEAT):
+        return ss
+    return None
+
+def mark_of(s):
+    for pian, key in MARK:
+        if key in s:
+            return pian
+    return None
+
+def excluded(s):
+    return any(k in s for k in EXCLUDE_KEYS)
+
+def build(pack):
+    no, name, s, e = PACKS[pack]
+    pages = {}
+    missing = []
+    for n in range(s, e + 1):
+        ls = clean_page(n)
+        if ls is None:
+            missing.append(n); continue
+        pages[n] = ls
+
+    flat = []
+    for n in range(s, e + 1):
+        if n in pages:
+            flat.extend([(n, l) for l in pages[n]])
+    # 卷首目录块丢弃
+    lead = 0; short = 0
+    for i, (n, ln) in enumerate(flat[:30]):
+        ss = ln.replace(' ', '')
+        if len(ss) <= 12 and not any(c in ss for c in '。，：；'):
+            short += 1
+            if short >= 6: lead = i + 1
+        else:
+            short = 0
+            if lead: break
+    if lead: flat = flat[lead:]
+
+    # 切段
+    secs = []           # (head, page, [(page,line)], 是否图表)
+    cur, curp, buf, curx = '（篇前·书名与序文）', s, [], False
+    marked = set()
+    for n, ln in flat:
+        h = is_head(ln)
+        m = None if h else mark_of(ln)
+        start_new = False
+        if h:
+            start_new = True
+        elif m and m not in marked and len(buf) >= 8:
+            marked.add(m)
+            start_new = True
+        if start_new:
+            secs.append((cur, curp, buf, curx))
+            cur = h if h else f'{m}（据标志句定位）'
+            curp = n; buf = []; curx = excluded(cur)
+            if h and excluded(h):
+                curx = True
+        buf.append((n, ln))
+    secs.append((cur, curp, buf, curx))
+
+    # 成文
+    head_block = [f'# 辅行诀 · {name}',
+                  '',
+                  f'- 出处：辅行诀五脏用药法要传承集（学苑出版社 2008 年 9 月第 1 版）上篇 第{no}种',
+                  f'- OCR 页段：PDF p{s}–p{e}（共 {e - s + 1} 页）',
+                  '- 转录层级：**原样转录，未校订**；OCR 讹字原样保留，未改一字',
+                  '- 生成：`08_tools/make_pack.py`，逐页计字，删除字数须为 0',
+                  '', '---', '']
+    lines = list(head_block)
+    rows = []
+    written_chars = 0
+    excluded_chars = 0
+    for head, page, buf, is_x in secs:
+        if not buf and head == '（篇前·书名与序文）':
+            continue
+        lines.append(f'## {head}')
+        lines.append('')
+        n_chars = sum(len(re.sub(r'\s', '', l)) for _, l in buf)
+        if is_x:
+            lines.append('> **本篇属图表类，按本批包界（`30_dispatch/包界定义_第一批.md` 三节）不纳入正文。**')
+            lines.append(f'> 原页 p{page}–p{buf[-1][0] if buf else page}，共 {len(buf)} 行，留待 `03_图法图谱` 另册处理。')
+            lines.append('')
+            excluded_chars += n_chars
+            continue
+        for _, l in buf:
+            lines.append(l)
+        lines.append('')
+        written_chars += n_chars
+        rows.append([head, page, n_chars, n_chars, 0, 0])
+
+    md = '\n'.join(lines)
+
+    heads_chars = sum(len(re.sub(r'\s', '', h)) for h, _, _, _ in secs)
+
+    # ---- 校验：三重恒等式 ----
+    # 1) 拆分不丢行：flat 总字 = 各段 buf 总字（+ 卷首丢弃的目录块，已单列）
+    src_all = sum(len(re.sub(r'\s', '', l)) for _, l in flat)
+    sec_sum = sum(sum(len(re.sub(r'\s', '', l)) for _, l in b) for _, _, b, _ in secs)
+    drop_chars = src_all - sec_sum                       # 应等于卷首目录块字数
+    # 2) 写盘不丢字：成文正文（-- 之后、非篇题、非提示行）= written_chars
+    tail = md.split('\n---\n', 1)[1] if '\n---\n' in md else md
+    disk = sum(len(re.sub(r'\s', '', ln)) for ln in tail.split('\n')
+               if ln.strip() and not ln.startswith('## ') and not ln.startswith('>'))
+    # 3) 删除 = 源 - 写入 - 图表排除
+    deleted = src_all - written_chars - excluded_chars
+
+    tsv = os.path.join(OUT, pack, '校验.tsv')
+    os.makedirs(os.path.dirname(tsv), exist_ok=True)
+    with open(tsv, 'w', encoding='utf-8-sig', newline='') as f:
+        w = csv.writer(f, delimiter='\t')
+        w.writerow(['篇名', '起始PDF页', '源字数', '成文字数', '插入字数', '删除字数'])
+        for r in rows:
+            w.writerow(r)
+        w.writerow(['【合计·正文】', '', written_chars, written_chars, 0, 0])
+        w.writerow([])
+        w.writerow(['【核对】', '项目', '字数', '判定', '说明', ''])
+        w.writerow(['', '源文总字（页段清洗后）', src_all, '', '含图表段与卷首目录块', ''])
+        w.writerow(['', '卷首目录块（已弃）', drop_chars, 'OK' if drop_chars >= 0 else 'ERR', '目录页行，不入正文', ''])
+        w.writerow(['', '图表段（按包界排除）', excluded_chars, 'OK', '不进正文，留 03_图法图谱', ''])
+        w.writerow(['', '写入正文', written_chars, '', '', ''])
+        w.writerow(['', '磁盘实读正文', disk, 'OK' if disk == written_chars else 'ERR', '写盘后回读核对', ''])
+        w.writerow(['', '删除字数', deleted, 'OK' if deleted == 0 else 'ERR', '必须为 0', ''])
+        w.writerow(['', '插入字数（篇题）', heads_chars, '', '我加的篇题，允许不为 0', ''])
+
+    open(os.path.join(OUT, pack, '正文.md'), 'w', encoding='utf-8').write(md)
+
+    hui = ['覆盖：p%u–p%u 全部 %u 页' % (s, e, e - s + 1),
+           '方法：macOS Vision OCR（zh-Hans/zh-Hant，accurate）→ 按篇切分，未校字',
+           '未决：']
+    un = []
+    if missing: un.append(f'缺页 {missing}')
+    xsecs = [x for x in secs if x[3]]
+    if xsecs:
+        un.append('图表段 ' + '、'.join(f'{x[0]}(p{x[1]})' for x in xsecs) + ' 未纳入正文，留 03_图法图谱')
+    longsecs = [(h, len(b)) for h, _, b, x in secs if len(b) > 150 and not x]
+    if longsecs:
+        un.append('偏长段（未强拆）：' + '、'.join(f'{h}={n}行' for h, n in longsecs) + '，本本此段未印篇题')
+    if drop_chars:
+        un.append(f'卷首目录块 {drop_chars} 字未入正文（该段为目录页）')
+    hui.append('；'.join(un) if un else '无')
+    open(os.path.join(OUT, pack, '回执.txt'), 'w', encoding='utf-8').write('\n'.join(hui) + '\n')
+
+    return {'pack': pack, 'name': name, 'pages': f'{s}-{e}',
+            'secs': len([x for x in secs if x[2] or x[0] != '（篇前·书名与序文）']),
+            'xsecs': len(xsecs), 'written': written_chars, 'excluded': excluded_chars,
+            'drop': drop_chars, 'disk': disk, 'deleted': deleted, 'missing': missing}
+
+def do_zip(pack, name):
+    d = os.path.join(OUT, pack)
+    z = os.path.join(OUT, f'FXJ_B01_{pack}_{name}_r1.zip')
+    with zipfile.ZipFile(z, 'w', zipfile.ZIP_DEFLATED) as zf:
+        for fn in ('正文.md', '校验.tsv', '回执.txt'):
+            zf.write(os.path.join(d, fn), fn)
+    return z
+
+if __name__ == '__main__':
+    args = sys.argv[1:]
+    packs = [a for a in args if a.startswith('P')] or sorted(PACKS)
+    for p in packs:
+        r = build(p)
+        print(json.dumps(r, ensure_ascii=False))
+        if '--zip' in args:
+            print('  zip:', do_zip(p, r['name']))

@@ -1,0 +1,27 @@
+{
+ "input": "/Volumes/189XXXX8728/学习/02医/辅行诀/02_校勘辑校/衣之镖_辅行诀五脏用药法要校注讲疏_学苑2009.pdf",
+ "input_sha256": "fc86f092979ac3495f4ea064cafb94717eb40f09eb1d1987c3ba96f5cecc262d",
+ "stage": "ocr",
+ "tool": "vision-ocr (macOS VNRecognizeTextRequest)",
+ "tool_version": "15.7.4",
+ "config": {
+  "recognitionLanguages": [
+   "zh-Hans",
+   "zh-Hant"
+  ],
+  "recognitionLevel": "accurate",
+  "usesLanguageCorrection": false,
+  "grayscale": true
+ },
+ "pages": "1-319",
+ "total_pages": 319,
+ "run_at": "2026-12-05T09:59:19+08:00",
+ "tag": "全量",
+ "summary": {
+  "可用": 307,
+  "存疑": 10,
+  "不可用": 2,
+  "无字": 0,
+  "失败": 0
+ }
+}

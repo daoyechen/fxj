@@ -1,0 +1,27 @@
+{
+ "input": "/Volumes/189XXXX8728/学习/02医/辅行诀/02_校勘辑校/丛春雨_敦煌中医药全书_中医古籍1994.pdf",
+ "input_sha256": "f70a0e0aabf79947cc8ba99ab06eac693a9fe1b23ca135ed667d7fcf6b27e246",
+ "stage": "ocr",
+ "tool": "vision-ocr (macOS VNRecognizeTextRequest)",
+ "tool_version": "15.7.4",
+ "config": {
+  "recognitionLanguages": [
+   "zh-Hans",
+   "zh-Hant"
+  ],
+  "recognitionLevel": "accurate",
+  "usesLanguageCorrection": false,
+  "grayscale": true
+ },
+ "pages": "1-804",
+ "total_pages": 804,
+ "run_at": "2026-12-05T10:37:21+08:00",
+ "tag": "全量",
+ "summary": {
+  "可用": 693,
+  "存疑": 85,
+  "不可用": 19,
+  "无字": 7,
+  "失败": 0
+ }
+}

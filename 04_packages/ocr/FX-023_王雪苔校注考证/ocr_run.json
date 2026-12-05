@@ -1,0 +1,27 @@
+{
+ "input": "/Volumes/189XXXX8728/学习/02医/辅行诀/02_校勘辑校/王雪苔_辅行诀脏腑用药法要校注考证_人民军医2009.pdf",
+ "input_sha256": "a3e50abf119f2db7b24a8915b5e4bbd487e73879ea718eee0d9fbcc9cc4fe4ff",
+ "stage": "ocr",
+ "tool": "vision-ocr (macOS VNRecognizeTextRequest)",
+ "tool_version": "15.7.4",
+ "config": {
+  "recognitionLanguages": [
+   "zh-Hans",
+   "zh-Hant"
+  ],
+  "recognitionLevel": "accurate",
+  "usesLanguageCorrection": false,
+  "grayscale": true
+ },
+ "pages": "1-221",
+ "total_pages": 221,
+ "run_at": "2026-12-05T09:39:15+08:00",
+ "tag": "全量",
+ "summary": {
+  "可用": 29,
+  "存疑": 9,
+  "不可用": 182,
+  "无字": 1,
+  "失败": 0
+ }
+}

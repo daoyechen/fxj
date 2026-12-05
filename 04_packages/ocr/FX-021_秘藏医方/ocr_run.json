@@ -1,0 +1,27 @@
+{
+ "input": "/Volumes/189XXXX8728/学习/02医/辅行诀/02_校勘辑校/王淑民_敦煌石窟秘藏医方_北京医科大学协和联合1998.pdf",
+ "input_sha256": "ab7f8666925219bb35d6f174f8901a77baca1122c7a632b1fe631e9f1a175924",
+ "stage": "ocr",
+ "tool": "vision-ocr (macOS VNRecognizeTextRequest)",
+ "tool_version": "15.7.4",
+ "config": {
+  "recognitionLanguages": [
+   "zh-Hans",
+   "zh-Hant"
+  ],
+  "recognitionLevel": "accurate",
+  "usesLanguageCorrection": false,
+  "grayscale": true
+ },
+ "pages": "1-268",
+ "total_pages": 268,
+ "run_at": "2026-12-05T09:46:46+08:00",
+ "tag": "全量",
+ "summary": {
+  "可用": 0,
+  "存疑": 0,
+  "不可用": 268,
+  "无字": 0,
+  "失败": 0
+ }
+}

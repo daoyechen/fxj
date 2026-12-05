@@ -1,0 +1,27 @@
+{
+ "input": "/Volumes/189XXXX8728/学习/02医/辅行诀/02_校勘辑校/马继兴_敦煌医药文献辑校_江苏古籍1998.pdf",
+ "input_sha256": "0e4ca47187cd9e23948faf58edcbf89b2253bb5c9c453eccb1abca3e43a29bcd",
+ "stage": "ocr",
+ "tool": "vision-ocr (macOS VNRecognizeTextRequest)",
+ "tool_version": "15.7.4",
+ "config": {
+  "recognitionLanguages": [
+   "zh-Hans",
+   "zh-Hant"
+  ],
+  "recognitionLevel": "accurate",
+  "usesLanguageCorrection": false,
+  "grayscale": true
+ },
+ "pages": "1-901",
+ "total_pages": 901,
+ "run_at": "2026-12-05T11:01:18+08:00",
+ "tag": "全量",
+ "summary": {
+  "可用": 2,
+  "存疑": 13,
+  "不可用": 885,
+  "无字": 1,
+  "失败": 0
+ }
+}
