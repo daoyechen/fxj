@@ -10,13 +10,13 @@
       "desc": "传承集上篇 21 种抄本切分",
       "dispatch": "DwGWQ0LVYW1Vv9SUJtq2Oc",
       "return": "LiQ3BfTAym77IL8mzFNbia",
-      "archive": "W9mofM42BHeNwnMIMPQVOI"
+      "archive": "W9mofM42BHeNwnMIMPQVOI",
+      "archiveSub": {
+        "dispatch": "fAiH3e9mHixkGnQtRftVpx",
+        "return": "ymbBTeTJG76nQEFBob9lFC",
+        "old": "qu5KWYEj22QfwEkLb5uJeX"
+      }
     }
-  },
-  "archiveSub": {
-    "dispatch": "fAiH3e9mHixkGnQtRftVpx",
-    "return": "ymbBTeTJG76nQEFBob9lFC",
-    "old": "qu5KWYEj22QfwEkLb5uJeX"
   },
   "voided": [],
   "updatedAt": "2026-12-06T01:59:24+08:00"
