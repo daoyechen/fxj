@@ -181,9 +181,12 @@ def build(pack):
     toc_block = []
     for i, (n, ln) in enumerate(flat):
         if nchar(ln) <= 30 and '目录' in ln:
+            # 只在本页内抓目录体，不跨页 —— 2026-12-06 修：
+            # 原逻辑跨页继续抓短行，把 p342 首行的正文书名「辅行诀五脏用药法要」也吞进目录，
+            # 造成「补字 9 字」被复验方指出。
             toc_block.append(flat[i])
             j = i + 1
-            while j < len(flat):
+            while j < len(flat) and flat[j][0] == n:
                 s2 = flat[j][1].replace(' ', '')
                 if len(s2) > 16 or any(c in s2 for c in '。，；！？'):
                     break
@@ -213,6 +216,7 @@ def build(pack):
         secs.insert(1 if len(secs) > 1 else len(secs),
                     ('（卷首·目录）', toc_block[0][0], toc_block, False))
 
+
     # 成文
     lines = [f'# 辅行诀 · {name}', '',
              f'- 出处：辅行诀五脏用药法要传承集（学苑出版社 2008 年 9 月第 1 版）上篇 第{no}种',
@@ -222,6 +226,7 @@ def build(pack):
              '', '---', '']
 
     rows, written, excl, mixed, table_notes = [], 0, 0, [], []
+    note_chars = 0
     for head, page, buf, is_x in secs:
         if not buf and head == '（篇前·书名与序文）':
             continue
@@ -232,15 +237,22 @@ def build(pack):
             if text_rows:
                 n_txt = sum(nchar(l) for _, l in text_rows)
                 n_tab = n_all - n_txt
-                lines += [f'## {head}（表＋正文混合·仅收正文）', '',
-                          f'> 本段原页 p{page}–{buf[-1][0]} 中，表格部分 '
-                          f'{len(buf) - len(text_rows)} 行／{n_tab} 字按包界排除，留 `03_图法图谱`；'
-                          f'同段内的书名、序文、论述原样保留于下。', '']
+                if n_tab == 0:
+                    # 全页皆正文，只是段名带图表词——不排除、不加说明，按普通篇处理
+                    lines += [f'## {head}（表＋正文混合·仅收正文）', ''] + [l for _, l in text_rows] + ['']
+                    written += n_txt
+                    rows.append([f'{head}（表＋正文混合·仅收正文）', page, n_all, n_txt, 0, 0])
+                    continue
+                _note = (f'本段原页 p{page}–{buf[-1][0]} 中，表格部分 '
+                         f'{len(buf) - len(text_rows)} 行／{n_tab} 字按包界排除，留 `03_图法图谱`；'
+                         f'同段内属正文的行一并保留于下。')
+                lines += [f'## {head}（表＋正文混合·仅收正文）', '', f'> {_note}', '']
+                pass
                 lines += [l for _, l in text_rows] + ['']
                 written += n_txt
                 excl += n_tab
                 mixed.append(head)
-                rows.append([f'{head}（仅收正文部分）', page, n_all, n_txt, 0, n_tab])
+                rows.append([f'{head}（表＋正文混合·仅收正文）', page, n_all, n_txt, 0, n_tab])
                 continue
             # 全表页：正文不出现篇题（避免「图表类成篇」与「空段」），
             # 只在篇末统一列一句排除清单，字数计入 excl。
@@ -248,15 +260,29 @@ def build(pack):
             excl += n_all
             continue
 
-        lines += [f'## {head}', ''] + [l for _, l in buf] + ['']
+        lines += [f'## {head}', ''] + [l for _, l in buf]
+        if toc_block and head.startswith('（篇前'):
+            _tp = toc_block[0][0]
+            _note = f'（按：目录原在 p{_tp}，早于本页序文，因整页成篇故列于后。）'
+            lines += [f'> {_note}']
+            note_chars += nchar(_note)
+        lines += ['']
         written += n_all
         rows.append([head, page, n_all, n_all, 0, 0])
 
     if table_notes:
-        lines += ['---', '', '## 已按包界排除的图表（不属本包正文）', '']
-        lines += [f'- {x}' for x in table_notes]
-        lines += ['', '以上各段为表格，按 `30_dispatch/包界定义_第一批.md` 三节排除，留 `03_图法图谱` 另册。', '']
+        # 用引用块而非 ##，避免凭空多出一个「篇」与校验表行数对不上
+        lines += ['---', '', '> **附记 · 已按包界排除的图表（不属本包正文）**', '>']
+        for x in table_notes:
+            lines += [f'> - {x}']
+        lines += ['>', '> 以上各段为表格，按 `30_dispatch/包界定义_第一批.md` 三节排除，'
+                  '留 `03_图法图谱` 另册。', '']
+        pass
     md = '\n'.join(lines)
+    # 加注字数 = 所有以 > 开头的说明行（不含原文引用，原文不会以 > 开头）
+    # 加注 = 所有我加的 > 说明行。原文引用不会以 `> ` 开头（原文不含 markdown 引用），
+    # 故直接按前缀统计，不再用关键字白名单（白名单会漏）。
+    note_chars = sum(nchar(ln[1:]) for ln in md.split('\n') if ln.startswith('> '))
 
     # 三重恒等式
     src = sum(nchar(l) for _, l in flat) + sum(nchar(l) for _, l in toc_block)
@@ -291,16 +317,21 @@ def build(pack):
         w.writerow(['', '写入正文', written, '', '', ''])
         w.writerow(['', '磁盘实读正文', disk, 'OK' if disk == written else 'ERR', '写盘后回读', ''])
         w.writerow(['', '删除字数', deleted, 'OK' if deleted == 0 else 'ERR', '必须为 0', ''])
-        w.writerow(['', '插入字数（篇题）', heads_chars, '', '我加的篇题，允许不为 0', ''])
+        w.writerow(['', '插入字数（篇题）', heads_chars, '', '我加的篇题', ''])
+        w.writerow(['', '承接人加注（说明行＋附录）', note_chars, '', '非原文，另计', ''])
+        w.writerow(['', '插入合计', heads_chars + note_chars, '', '篇题＋加注', ''])
 
     un = []
     if missing:
         un.append(f'缺页 {missing}')
     xs = [x for x in secs if x[3]]
-    if xs:
-        un.append('图表段排除：' + '、'.join(f'{x[0]}(p{x[1]})' for x in xs))
-    if mixed:
-        un.append('表＋正文混合段（已只收正文）：' + '、'.join(mixed))
+    # 回执只报「真正被排除掉字的段」，且混合段只报一次
+    _mixed_names = set(mixed)
+    _pure = [x for x in xs if x[0] not in _mixed_names and sum(nchar(l) for _, l in x[2]) > 0]
+    if _pure:
+        un.append('整段图表已排除：' + '、'.join(f'{x[0]}(p{x[1]})' for x in _pure) + '，留 03_图法图谱')
+    if _mixed_names:
+        un.append('表＋正文混合（表格部分已排除，正文保留）：' + '、'.join(sorted(_mixed_names)))
     lg = [(h, len(b)) for h, _, b, x in secs if len(b) > 150 and not x]
     if lg:
         un.append('偏长段未强拆：' + '、'.join(f'{h}={k}行' for h, k in lg) + '（本本此段未印篇题）')
@@ -377,7 +408,20 @@ def build(pack):
 4. **篇界是机械判定。** 篇题后缀「（据标志句定位）」者为按正文标志句切的，非原书印出。
 5. **不设底本。** 多本并列（`06_rulings/D001_底本裁定.md`）。引用写「据某本」。
 
-## 六、出处与追溯
+## 六、验收产出（验完交什么、放哪）
+
+验证完在 **「FXJ1回传」** 交两样，**不要交到个人空间根、不要自建目录**：
+
+1. **原包 zip**（不改名）
+2. **验收报告**，命名 `FXJ_B01_Pxx_书名_rN_验收报告`
+   - 结论写在报告首屏（通过／有条件通过／退回）
+   - **一包一份**，不合并多包
+
+通过后由主编移入 **「FXJ1归档/回传（已验收）」**，承接人不用自己移。
+
+**回传只表示交件完成，不改变结论。** 有条件通过仍是有条件通过，退回仍是退回。
+
+## 七、出处与追溯
 
 - 源件 SHA256：`{SHA}`
 - OCR 产物：资料库「FXJ1派发」`FXJ_OCR原页_FX-022传承集_721页.zip` 内 `p{s:04d}.txt` – `p{e:04d}.txt`
