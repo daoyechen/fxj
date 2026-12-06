@@ -131,6 +131,42 @@ def clean_page(n):
     return out
 
 
+def is_table_row(line):
+    """行级判表，只认三种严格形态，宁漏不误杀：
+
+    A 极短无标点行（≤2 字）——竖排单字表头「君」「臣」「木」「火」
+    B 竖排单字连续行——由调用方按上下文判（此处只判单行）
+    C 脏器起首的「药名＋各X两」纯列举，且**整行没有动词、没有括号说明**
+
+    2026-12-06 三次收窄。前两版把「原著：梁•华阳隐居陶弘景撰」
+    「二、大阳旦汤：黄芪 人参 桂枝」「即前方加人参三两 干姜二两」误判为表行排除，
+    复验与自查均指出。判据不追求覆盖全部表行，只追求不误杀正文。
+    """
+    t = line.replace(' ', '')
+    if not t:
+        return False
+    # A 单字表头
+    if len(t) <= 2 and not any(c in t for c in '。，、；：！？（）'):
+        return True
+    # C 脏器纯列举
+    if re.match(r'^[肝心脾肺肾][：:]', t):
+        tail = t[2:]
+        if re.search(r'[治若而则其为与及或但此]', tail):
+            return False
+        if '（）()' and ('（' in tail or '(' in tail):
+            return False
+        # 尾部只允许：汉字、顿号逗号、圈号、@、句号、间隔号。不许有「：」「（）」等。
+        if not re.match(r'^[\u4e00-\u9fff、，①②③④⑤⑥⑦⑧⑨@。·•\s]{4,}$', tail):
+            return False
+        # 必须有≥3 个双字药名（空格或顿号分隔），排除「两味药」的方剂行
+        names = re.findall(r'[\u4e00-\u9fff]{2}', tail.replace('、', ' '))
+        return len(names) >= 3
+    # 「肝加芒硝 滑石 凝水 硝石」——加味列举
+    if re.match(r'^[肝心脾肺肾]加[\u4e00-\u9fff\s]{6,}$', t) and '。' not in t:
+        return True
+    return False
+
+
 def page_is_text(pno):
     """一页里「长行（>24 字或含句读）」占比 > 40% 判正文页，否则判表格页。
     用于图表段内区分「表数据」与「书名／序文／论述」。"""
@@ -233,7 +269,10 @@ def build(pack):
         n_all = sum(nchar(l) for _, l in buf)
 
         if is_x:
-            text_rows = [x for x in buf if page_is_text(x[0])]
+            # 图表段也按行判，不按整页判。
+            # 2026-12-06 修。原先按页判，p359–p361 整页被判表，连带把 p361 的论述三句
+            # 与脚注①②③ 一起排掉，说明行却称「属正文的行一并保留」——复验指出「既删又说保留」。
+            text_rows = [x for x in buf if not is_table_row(x[1])]
             if text_rows:
                 n_txt = sum(nchar(l) for _, l in text_rows)
                 n_tab = n_all - n_txt
@@ -258,6 +297,30 @@ def build(pack):
             # 只在篇末统一列一句排除清单，字数计入 excl。
             table_notes.append(f'{head}（p{page}–{buf[-1][0]}，{len(buf)} 行／{n_all} 字）')
             excl += n_all
+            continue
+
+        # 逐行再筛一次：整页表的行（单字竖排）不该进正文。
+        # 2026-12-06 复验指出 P14 的 p362–p363「草木药补泻方表」整表混进「治五劳诸方」，
+        # 而同包 p360/p361 同类表已排除——同一标准要落到每一行上。
+        _keep, _drop = [], []
+        for _n, _l in buf:
+            # 纯行级判，不先看整页。页级判定会漏：P01 的 p111、P15 的 p375
+            # 整页是散汤方剂表（表行占 67%），但长文占比够高被判正文页，
+            # 于是表行全进了正文。
+            (_drop if is_table_row(_l) else _keep).append((_n, _l))
+        if _drop and _keep:
+            _nb = sum(nchar(l) for _, l in _drop)
+            _pgs = sorted({n2 for n2, _ in _drop})
+            _note = (f'本段原页 p{_pgs[0]}–{_pgs[-1]} 中的表格行'
+                     f'（{len(_drop)} 行／{_nb} 字）按包界排除，留 `03_图法图谱`；'
+                     f'其余行属正文，原样保留于下。')
+            lines += [f'## {head}（表＋正文混合·仅收正文）', '', f'> {_note}', '']
+            lines += [l for _, l in _keep] + ['']
+            written += sum(nchar(l) for _, l in _keep)
+            excl += _nb
+            mixed.append(head)
+            _pg = f'{page}' if page == buf[-1][0] else f'{page}–{buf[-1][0]}'
+            rows.append([f'{head}（表＋正文混合·仅收正文）', _pg, n_all, n_all - _nb, 0, _nb])
             continue
 
         lines += [f'## {head}', ''] + [l for _, l in buf]
@@ -326,12 +389,24 @@ def build(pack):
         un.append(f'缺页 {missing}')
     xs = [x for x in secs if x[3]]
     # 回执只报「真正被排除掉字的段」，且混合段只报一次
-    _mixed_names = set(mixed)
-    _pure = [x for x in xs if x[0] not in _mixed_names and sum(nchar(l) for _, l in x[2]) > 0]
-    if _pure:
-        un.append('整段图表已排除：' + '、'.join(f'{x[0]}(p{x[1]})' for x in _pure) + '，留 03_图法图谱')
-    if _mixed_names:
-        un.append('表＋正文混合（表格部分已排除，正文保留）：' + '、'.join(sorted(_mixed_names)))
+    # 回执只报「真排掉字」的段。段名带图表词但实际 0 行 0 字（正文页）的不报——
+    # 2026-12-06 修。P15 的 p374/p375 是 87% 长文的散文页，回执却把它们列进「图表段排除」，
+    # 复验指出会让读者以为排了字。校验表记「图表段 0」才是对的。
+    _real_excl = {}
+    for _h, _p, _b, _x in secs:
+        if not _x:
+            continue
+        _nb = sum(nchar(l) for n2, l in _b if is_table_row(l))
+        if _nb > 0:
+            _real_excl[_h] = (_p, _nb)
+    _mixed_real = [h for h in mixed if h in _real_excl]
+    _pure_real = [h for h in _real_excl if h not in _mixed_real]
+    if _pure_real:
+        un.append('整段图表已排除：'
+                  + '、'.join(f'{h}(p{_real_excl[h][0]})' for h in _pure_real)
+                  + '，留 03_图法图谱')
+    if _mixed_real:
+        un.append('表＋正文混合（表格部分已排除，正文保留）：' + '、'.join(_mixed_real))
     lg = [(h, len(b)) for h, _, b, x in secs if len(b) > 150 and not x]
     if lg:
         un.append('偏长段未强拆：' + '、'.join(f'{h}={k}行' for h, k in lg) + '（本本此段未印篇题）')
