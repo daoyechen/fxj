@@ -15,6 +15,7 @@
 
 30_dispatch/*
 !30_dispatch/README.md
+!30_dispatch/问题台账.csv
 !30_dispatch/*/
 30_dispatch/*/*
 !30_dispatch/*/README.md
