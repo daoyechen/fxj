@@ -153,6 +153,7 @@ def main():
 
         # 独立重算：正文段字数（从 md 直接数，排除标题/引用/分隔）
         body = md.split('\n---\n', 1)[1] if '\n---\n' in md else md
+        body = body.split('## 已按包界排除的图表', 1)[0]
         cnt = 0
         for ln in body.split('\n'):
             t = ln.strip()
@@ -190,7 +191,8 @@ def main():
         poolset = set(norm_loose(x) for x in pool if x.strip())
 
         orphans = []
-        for ln in body.split('\n'):
+        body2 = body.split('## 已按包界排除的图表', 1)[0]
+        for ln in body2.split('\n'):
             t = ln.strip()
             if not t or t.startswith('## ') or t.startswith('>') or t == '---':
                 continue
@@ -201,7 +203,7 @@ def main():
 
         # 3b 页眉页脚残留
         junk = []
-        for ln in body.split('\n'):
+        for ln in body.split('## 已按包界排除的图表', 1)[0].split('\n'):
             t = ln.strip()
             if t.startswith('## ') or t.startswith('>'):
                 continue
