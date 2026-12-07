@@ -38,6 +38,20 @@ PAGES = os.path.join(BASE, '04_packages/ocr/FX-022_传承集/pages')
 OUT = os.path.join(BASE, '40_return/41_return_tmp/packs')
 SHA = '4dc8c9bd76112ed732f9f131fa181f9df3664bf42e9fc56c40487b3fd3d75910'
 
+# ---- 包号命名（2026-12-07 改） ----
+# 旧名 `FXJ_B01_P11_张大昌注辅行诀刘德兴所藏抄本_r1.zip` 最长 61 字符，
+# 手机上看不全：0/1、P/F 易混，中文全名宽窄不一，截断后分不清。
+# 新名只留号，本名进总表与包内任务书：
+#   FXJ0207.zip       第 2 批第 7 包，首交
+#   FXJ0207(r2).zip   同一包第二次补交
+ABBR = 'FXJ'
+
+
+def pack_id(batch, seq):
+    """拼包号：缩写 + 批次两位 + 包序两位。例 pack_id(2, 7) -> 'FXJ0207'。
+    不夹中文，不用 P，不留下划线——手机上只剩数字，一眼能读。"""
+    return '%s%02d%02d' % (ABBR, batch, seq)
+
 # 包号 → (本序, 本名, 起页, 止页)
 PACKS = {
     'P01': ('一', '范志良抄本', 100, 118),
@@ -556,8 +570,13 @@ def gate(md, name='', no=''):
     return bad
 
 
-def do_zip(pack, name):
-    z = os.path.join(OUT, f'FXJ_B01_{pack}_{name}_r1.zip')
+def do_zip(pack, name, batch=None, seq=None, rn=None):
+    """出 zip。给 batch+seq 用新包号（FXJ0207[ (rN)]），不给则沿用第 1 批旧名。"""
+    if batch is not None and seq is not None:
+        base = pack_id(batch, seq) + (('(r%d)' % rn) if rn else '')
+    else:
+        base = 'FXJ_B01_%s_%s_r1' % (pack, name)
+    z = os.path.join(OUT, base + '.zip')
     with zipfile.ZipFile(z, 'w', zipfile.ZIP_DEFLATED) as zf:
         for fn in ('回传须知.txt', '任务书.md', '正文.md', '校验.tsv', '回执.txt'):
             zf.write(os.path.join(OUT, pack, fn), fn)
