@@ -4,7 +4,7 @@
   "abbr": "FXJ",
   "spaceId": "ivMS4hRGgO2tfZVKLfIMGp",
   "spaceName": "辅行诀派发",
-  "batch": 1,
+  "batch": 2,
   "batches": {
     "1": {
       "desc": "传承集上篇 21 种抄本切分",
@@ -16,8 +16,19 @@
         "return": "ymbBTeTJG76nQEFBob9lFC",
         "old": "qu5KWYEj22QfwEkLb5uJeX"
       }
+    },
+    "2": {
+      "desc": "考释本／丛春雨 辅行诀原文抽切",
+      "dispatch": "VmqLerjjOhnNzSkChdnGkf",
+      "return": "VjHFxUCC8kbfo02kOGQoqO",
+      "archive": "z0tzBLfI3z5yFNP0UjcQfy",
+      "archiveSub": {
+        "dispatch": "RK763c9OzR1RI3iWjVpDDP",
+        "return": "ga49xG60EqIs9uyGBMmCdE",
+        "old": "R1cIEvym1fDw76HcoRKjXS"
+      }
     }
   },
   "voided": [],
-  "updatedAt": "2026-12-06T01:59:24+08:00"
+  "updatedAt": "2026-12-07T14:27:13+08:00"
 }
