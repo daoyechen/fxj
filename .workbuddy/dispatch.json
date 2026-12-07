@@ -4,7 +4,7 @@
   "abbr": "FXJ",
   "spaceId": "ivMS4hRGgO2tfZVKLfIMGp",
   "spaceName": "辅行诀派发",
-  "batch": 2,
+  "batch": 3,
   "batches": {
     "1": {
       "desc": "传承集上篇 21 种抄本切分",
@@ -27,8 +27,19 @@
         "return": "ga49xG60EqIs9uyGBMmCdE",
         "old": "R1cIEvym1fDw76HcoRKjXS"
       }
+    },
+    "3": {
+      "desc": "校注讲疏（FX-025）抽原文，一包",
+      "dispatch": "zwGnMc6zPN6xNCwfIJWoJD",
+      "return": "NLdVFJYFolqVEMgA4tFIzq",
+      "archive": "Bt8rpWv2gb78oCv8lvqk37",
+      "archiveSub": {
+        "dispatch": "TWmLPjrRZ50LEwA58R84ci",
+        "return": "yYfnbLSz2FWEu3nlcE0Llj",
+        "old": "45XwN552EMV47z9vkyjJlv"
+      }
     }
   },
   "voided": [],
-  "updatedAt": "2026-12-07T14:27:13+08:00"
+  "updatedAt": "2026-12-07T20:22:27+08:00"
 }
