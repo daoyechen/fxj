@@ -33,6 +33,7 @@ OUT = os.path.join(BASE, '40_return/41_return_tmp/packs_b3')
 
 BATCH = 3
 PID = 'FXJ0301'
+RN = 2   # 补交版次。首交为 None；补交写 2、3…，包名加 (rN)
 NAME = '衣之镖《辅行诀五脏用药法要校注讲疏》'
 FX = 'FX-025'
 BOOK = '校注讲疏'
@@ -254,12 +255,18 @@ def build():
 '''
     open(os.path.join(d, '任务书.md'), 'w', encoding='utf-8').write(task)
 
-    open(os.path.join(d, '回执.txt'), 'w', encoding='utf-8').write(
-        '覆盖：全书 p1–p319 中的【原文】%d 处、【校注】%d 处，共 %d 处\n' % (n_yw, n_jz, n_all) +
-        '方法：从注疏本抽【原文】段，讲疏不收；未改字\n'
-        '未决：正文不连贯属正常，段间已标「略去讲疏」\n')
+    # 回执。r2 起补一行「改动」，说明与 r1 的差别（规程要求：补交必须说明改了什么）
+    _hg = ('覆盖：全书 p1–p319 中的【原文】%d 处、【校注】%d 处，共 %d 处\n' % (n_yw, n_jz, n_all) +
+           '方法：从注疏本抽【原文】段，讲疏不收；未改字\n')
+    if RN:
+        _hg += ('改动：修段标记识别。r1 只认「【原文」开头，漏了 OCR 误认的变体，'
+                '致 p46 一段讲疏（约 260 字）被当校注收进正文。'
+                '现按整行匹配 9 种标记形态，该段已排除。'
+                '段数 143→%d，字数 10921→%d。\n' % (n_all, written))
+    _hg += '未决：正文不连贯属正常，段间已标「略去讲疏」\n'
+    open(os.path.join(d, '回执.txt'), 'w', encoding='utf-8').write(_hg)
 
-    z = os.path.join(OUT, PID + '.zip')
+    z = os.path.join(OUT, PID + (('(r%d)' % RN) if RN else '') + '.zip')
     with zipfile.ZipFile(z, 'w', zipfile.ZIP_DEFLATED) as zf:
         for fn in ('回传须知.txt', '任务书.md', '正文.md', '校验.tsv', '回执.txt'):
             zf.write(os.path.join(d, fn), fn)
