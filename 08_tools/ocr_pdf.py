@@ -39,6 +39,13 @@ def main():
     ap.add_argument('--start', type=int, default=1)
     ap.add_argument('--end', type=int, default=0)
     ap.add_argument('--tag', default='')
+    # 竖排页必须转成横排再 OCR：Vision 对竖排直读几乎全丢（实测 4 字 vs 110 字）
+    ap.add_argument('--rotate', type=int, default=0, choices=[0, 90, 180, 270],
+                    help='整本统一旋转角度（顺时针）。竖排古籍页多为 90 或 270')
+    # 二值化能提识别率，但会吃掉淡墨与印痕，默认关
+    ap.add_argument('--binarize', type=int, default=0, metavar='THRESH',
+                    help='灰度阈值二值化（0=不二值化，常用 150–180）')
+    ap.add_argument('--scale', type=float, default=1.0, help='放大倍数，默认 1.0')
     a = ap.parse_args()
 
     try:
@@ -68,6 +75,13 @@ def main():
             continue
         imgs.sort(key=lambda im: len(im.data), reverse=True)
         img = Image.open(io.BytesIO(imgs[0].data)).convert('L')
+        # 竖排页：先转正再 OCR。不转则 Vision 只能认出页边页脚几个数字。
+        if a.rotate:
+            img = img.rotate(-a.rotate, expand=True)
+        if a.scale != 1.0:
+            img = img.resize((int(img.width * a.scale), int(img.height * a.scale)), Image.LANCZOS)
+        if a.binarize:
+            img = img.point(lambda x: 0 if x < a.binarize else 255)
         w, h = img.size
         with tempfile.NamedTemporaryFile(suffix='.png', delete=False) as tf:
             png = tf.name
@@ -103,7 +117,8 @@ def main():
         'tool': 'vision-ocr (macOS VNRecognizeTextRequest)',
         'tool_version': subprocess.run(['sw_vers', '-productVersion'], capture_output=True).stdout.decode().strip(),
         'config': {'recognitionLanguages': ['zh-Hans', 'zh-Hant'], 'recognitionLevel': 'accurate',
-                   'usesLanguageCorrection': False, 'grayscale': True},
+                   'usesLanguageCorrection': False, 'grayscale': True,
+                   'rotate_clockwise': a.rotate, 'binarize': a.binarize, 'scale': a.scale},
         'pages': f'{a.start}-{min(end, n)}',
         'total_pages': n,
         'run_at': datetime.datetime.now().astimezone().isoformat(timespec='seconds'),
