@@ -1,0 +1,30 @@
+{
+ "input": "/Users/levi/Documents/医/共创/fxj/10_material/19_nas/02_校勘辑校/王雪苔_辅行诀脏腑用药法要校注考证_人民军医2009.pdf",
+ "input_sha256": "a3e50abf119f2db7b24a8915b5e4bbd487e73879ea718eee0d9fbcc9cc4fe4ff",
+ "stage": "ocr",
+ "tool": "vision-ocr (macOS VNRecognizeTextRequest)",
+ "tool_version": "15.7.4",
+ "config": {
+  "recognitionLanguages": [
+   "zh-Hans",
+   "zh-Hant"
+  ],
+  "recognitionLevel": "accurate",
+  "usesLanguageCorrection": false,
+  "grayscale": true,
+  "rotate_clockwise": 270,
+  "binarize": 185,
+  "scale": 1.0
+ },
+ "pages": "1-221",
+ "total_pages": 221,
+ "run_at": "2026-12-09T01:27:16+08:00",
+ "tag": "rotate270,bin185",
+ "summary": {
+  "可用": 72,
+  "存疑": 53,
+  "不可用": 95,
+  "无字": 1,
+  "失败": 0
+ }
+}
