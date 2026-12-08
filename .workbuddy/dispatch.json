@@ -4,7 +4,7 @@
   "abbr": "FXJ",
   "spaceId": "ivMS4hRGgO2tfZVKLfIMGp",
   "spaceName": "辅行诀派发",
-  "batch": 3,
+  "batch": 4,
   "batches": {
     "1": {
       "desc": "传承集上篇 21 种抄本切分",
@@ -38,8 +38,26 @@
         "return": "yYfnbLSz2FWEu3nlcE0Llj",
         "old": "45XwN552EMV47z9vkyjJlv"
       }
+    },
+    "4": {
+      "desc": "王雪苔校注考证（FX-023）上篇繁体本逐页视觉转录，五包",
+      "dispatch": "owI87CFuioqUStA527pRuo",
+      "return": "9gOL2G40UHMnLO5j2FZCmI",
+      "archive": "E5MeUt9FUhLf1k1S8oN6WE",
+      "archiveSub": {
+        "dispatch": "SB5ON8DOhYXbnHMm0othuS",
+        "return": "sgwOrZofNsto1KJUHjJGF5",
+        "old": "wUhqEDumbAt04vOcmpRbUY"
+      },
+      "issued": [
+        "FXJ0401",
+        "FXJ0402",
+        "FXJ0403",
+        "FXJ0404",
+        "FXJ0405"
+      ]
     }
   },
   "voided": [],
-  "updatedAt": "2026-12-07T20:22:27+08:00"
+  "updatedAt": "2026-12-09T01:36:16+08:00"
 }
