@@ -50,8 +50,46 @@ PACKS = [
 # 这两页另册做，不进 FXB 序列。
 
 
-def extract_pages(pdf, start, end, outdir, rotate=270):
-    """抽页并旋转成正向 PNG。承接入手即可读。"""
+def _cn_count(text):
+    import re
+    return len(re.findall(r'[\u4e00-\u9fff]', text))
+
+
+def detect_rotation(im, ocr_bin, min_conf=150):
+    """逐页检测方向：0/90/180/270 各试，取中文识别字数最多的角度。
+
+    上一版整本统一转 270°，但源扫描方向混杂（p15 正、p21/p26 横），
+    统一角度必然一半转坏。必须逐页判。
+    """
+    import subprocess, tempfile, os
+    best_ang, best_n = 0, -1
+    for ang in (0, 270, 90, 180):
+        im2 = im.rotate(-ang, expand=True) if ang else im
+        tf = tempfile.NamedTemporaryFile(suffix='.png', delete=False)
+        im2.save(tf.name)
+        out = tf.name + '.txt'
+        subprocess.run([ocr_bin, tf.name, out], capture_output=True)
+        n = _cn_count(open(out, encoding='utf-8').read()) if os.path.exists(out) else 0
+        os.unlink(tf.name)
+        os.path.exists(out) and os.unlink(out)
+        if n > best_n:
+            best_ang, best_n = ang, n
+        if n >= min_conf and ang == 0:
+            break  # 原方向已够好，不必再试
+        if best_n >= min_conf and n < best_n * 0.3:
+            break  # 后面的角度明显更差，提前收
+    return best_ang, best_n
+
+
+def extract_pages(pdf, start, end, outdir, rotate=0, detect=False,
+                  ocr_bin='08_tools/bin/ocr_vision'):
+    """抽页转 PNG。
+
+    2026-12-09 二次修正：实测本书全部原图都是**正向竖排**（p15/21/24/26 抽验
+    四页全一致），上一版「统一转 270°」把每页都转坏了——起因是拿 OCR 字数
+    判方向，但 OCR 偏好「横排化」的错向，字数多不等于方向对。
+    正确做法：先看图定全书方向，再决定转不转。detect 仅备用于方向混杂的书。
+    """
     from PIL import Image
     import pypdf, io
     r = pypdf.PdfReader(pdf)
@@ -64,7 +102,14 @@ def extract_pages(pdf, start, end, outdir, rotate=270):
             continue
         imgs.sort(key=lambda im: len(im.data), reverse=True)
         im = Image.open(io.BytesIO(imgs[0].data)).convert('L')
-        if rotate:
+        if detect:
+            ang, conf = detect_rotation(im, ocr_bin)
+            if ang == 0 and conf < 20:
+                ang = rotate
+            elif ang:
+                im = im.rotate(-ang, expand=True)
+            print(f'  p{i+1}: 旋转 {ang}° (识别{conf}字)')
+        elif rotate:
             im = im.rotate(-rotate, expand=True)
         fn = f'p{i+1:04d}.png'
         path = os.path.join(outdir, fn)
@@ -142,6 +187,10 @@ def taskbook(pid, start, end, span_printed, content, npages):
 ### 5.1 逐页读图
 
 打开 `原页/p{start:04d}.png`，从上到下、从右到左，把每个字录进 `正文.md`。
+
+**只准照页影录，禁止凭任何电子文本、记忆或「这本书我知道」补写。**
+录的每个字都要能在页影上指出来；页影上没有的字一个不许多。
+验收时会抽字比对页影，异字、脱行、多字都按退件处理，无让步。
 
 每页一节：
 
@@ -244,10 +293,10 @@ def taskbook(pid, start, end, span_printed, content, npages):
 
 | 情况 | 怎么做 |
 |---|---|
-| 字模糊、认不出 | `原文字` 写 □，`未决` 写「pXX 第 N 行第 M 字不清」 |
-| 双行小字还是正文判不准 | 按正文收，`未决` 写「pXX 疑为注文，按正文收」 |
+| 字模糊、认不出 | `原文字` 写 □，`备注` 写「pXX 第 N 行第 M 字不清」 |
+| 双行小字还是正文判不准 | 按正文收，`备注` 写「pXX 疑为注文，按正文收」 |
 | 简繁对应判不准 | `简体` 栏照常填，`备注` 写「转写待核」 |
-| 整页空白 | `未决` 写「pXX 空白页」，覆盖行照实写 |
+| 整页空白 | `备注` 写「pXX 空白页」，覆盖行照实写 |
 
 **只有三种情况该停手（继续做一定是废件）：**
 1. 包内页影不是这本书
@@ -272,10 +321,12 @@ def receipt_template(pid, start, end, npages, span):
 '''
 
 
-def build():
+def build(only=None):
     os.makedirs(OUT, exist_ok=True)
     made = []
     for pid, start, end, span, content in PACKS:
+        if only and pid not in only:
+            continue
         d = os.path.join(OUT, pid + '_src')
         if os.path.exists(d):
             shutil.rmtree(d)
@@ -332,4 +383,6 @@ def build():
 
 
 if __name__ == '__main__':
-    build()
+    import sys
+    only = set(sys.argv[1:]) or None  # 传包号则只重切这几包
+    build(only)
