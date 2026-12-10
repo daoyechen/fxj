@@ -59,6 +59,22 @@ def parse_md(path):
         pages[cur]['blocks'].append({'k': kind, 't': s})
     return pages
 
+def load_simp_map():
+    """从已验收的双记 CSV 建「原字→简体」字表（一字一映射，取最常见）。"""
+    from collections import Counter, defaultdict
+    m = defaultdict(Counter)
+    for pid in ['FXJ0401', 'FXJ0402', 'FXJ0403', 'FXJ0404', 'FXJ0405', 'FXJ0408']:
+        f = os.path.join(RET, pid, f'交付_{pid}.csv')
+        if not os.path.exists(f):
+            continue
+        for r in csv.DictReader(open(f, encoding='utf-8-sig')):
+            yw = (r.get('原文字') or '').strip()
+            jt = (r.get('简体') or '').strip()
+            if len(yw) == 1 and len(jt) == 1 and yw != jt:
+                m[yw][jt] += 1
+    return {k: v.most_common(1)[0][0] for k, v in m.items()}
+
+
 def load_corrections():
     p = os.path.join(BASE, '06_rulings/校正表_B4.csv')
     m = {}
@@ -77,6 +93,7 @@ def load_corrections():
 def main():
     os.makedirs(os.path.join(OUT, 'pages'), exist_ok=True)
     corr = load_corrections()
+    smap = load_simp_map()
     data = {'book': '《辅行诀脏腑用药法要校注考证》',
             'source': '《辅行诀脏腑用药法要校注考证》',
             'parts': []}
@@ -104,10 +121,16 @@ def main():
                     im.save(os.path.join(OUT, 'pages', jpg_name), 'JPEG', quality=82, optimize=True)
                 else:
                     jpg_name = None
+                blocks = []
+                for b in info['blocks']:
+                    nb = dict(b)
+                    if pcode != '简':
+                        nb['s'] = ''.join(smap.get(c, c) for c in b['t'])
+                    blocks.append(nb)
                 part['pages'].append({
                     'pdf': n,
                     'printed': info['printed'] if info['printed'] else n - 12,
-                    'blocks': info['blocks'],
+                    'blocks': blocks,
                     'img': jpg_name,
                     'fix': corr.get(n, []),
                 })

@@ -45,6 +45,7 @@ figcaption{font-size:11.5px;color:var(--muted);margin-top:4px}
 <body>
 <div class="top">
   <h1 id="title"></h1>
+  <button class="btn" id="togTrad">繁體</button>
   <button class="btn" id="togImg">原頁影</button>
   <button class="btn" id="togToc">目錄</button>
 </div>
@@ -58,6 +59,7 @@ figcaption{font-size:11.5px;color:var(--muted);margin-top:4px}
 const D = __DATA__;
 const KEY_POS = 'wxt.pos.v1', KEY_IMG = 'wxt.showimg.v1';
 let showImg = localStorage.getItem(KEY_IMG) === '1';
+let showTrad = localStorage.getItem('wxt.showtrad.v1') === '1';  // 默认简体
 let flat = [];               // [{p: partIdx, g: pageIdx, printed, pdf}]
 let rendered = 0;            // 已渲染到 flat 的第几个
 const BATCH = 6;
@@ -95,9 +97,11 @@ function sectionEl(it){
   let h = '';
   if (it.g === 0) h += '<div class="parthead">' + esc(part.code + '｜' + part.name) + '</div>';
   pg.blocks.forEach(b => {
+    const cur = (showTrad ? b.t : (b.s || b.t));
+    const attrs = ' data-t="' + encodeURIComponent(b.t) + '" data-s="' + encodeURIComponent(b.s || b.t) + '"';
     h += b.k === 'note'
-      ? '<div class="note">' + esc(b.t) + '</div>'
-      : '<p>' + esc(b.t) + '</p>';
+      ? '<div class="note"' + attrs + '>' + esc(cur) + '</div>'
+      : '<p' + attrs + '>' + esc(cur) + '</p>';
   });
   if (pg.fix && pg.fix.length) {
     h += '<div class="fix"><b>校记（' + pg.fix.length + '）</b><br>' + pg.fix.map(f =>
@@ -190,6 +194,20 @@ tog.onclick = () => {
       fig.hidden = false;
     } else if (fig){ fig.hidden = true; }
   }
+};
+
+// 簡繁切換
+const tradBtn = document.getElementById('togTrad');
+function paintTrad(){ tradBtn.classList.toggle('on', showTrad); tradBtn.textContent = showTrad ? '简体' : '繁體'; }
+paintTrad();
+tradBtn.onclick = () => {
+  showTrad = !showTrad;
+  localStorage.setItem('wxt.showtrad.v1', showTrad ? '1' : '0');
+  paintTrad();
+  document.querySelectorAll('#flow p, #flow .note').forEach(el => {
+    const v = el.dataset[showTrad ? 't' : 's'];
+    if (v) el.textContent = decodeURIComponent(v);
+  });
 };
 
 // 目錄抽屉
