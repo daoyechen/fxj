@@ -40,7 +40,7 @@
       }
     },
     "4": {
-      "desc": "王雪苔校注考证（FX-023）上篇繁体本逐页视觉转录，五包",
+      "desc": "王雪苔校注考证（FX-023）：繁体本五包＋简化字厘定本两包＋图表一包",
       "dispatch": "owI87CFuioqUStA527pRuo",
       "return": "9gOL2G40UHMnLO5j2FZCmI",
       "archive": "E5MeUt9FUhLf1k1S8oN6WE",
@@ -54,7 +54,10 @@
         "FXJ0402",
         "FXJ0403",
         "FXJ0404",
-        "FXJ0405"
+        "FXJ0405",
+        "FXJ0406",
+        "FXJ0407",
+        "FXJ0408"
       ]
     }
   },
