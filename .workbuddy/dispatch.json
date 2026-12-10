@@ -4,7 +4,7 @@
   "abbr": "FXJ",
   "spaceId": "ivMS4hRGgO2tfZVKLfIMGp",
   "spaceName": "辅行诀派发",
-  "batch": 4,
+  "batch": 5,
   "batches": {
     "1": {
       "desc": "传承集上篇 21 种抄本切分",
@@ -59,8 +59,25 @@
         "FXJ0407",
         "FXJ0408"
       ]
+    },
+    "5": {
+      "desc": "传承集（FX-022）下篇研究论文转录，四包，产出 L2 论文正文与篇目",
+      "dispatch": "zct4aFJwnTKRuxOw1wsmGI",
+      "return": "QATTuklFIFgiiO92DNbM2Q",
+      "archive": "tyii5mkKALDZRCOSwMDuHK",
+      "archiveSub": {
+        "dispatch": "{{SECRET_lqgq3qjb}}",
+        "return": "fn9YRmw7oqN2bXGpvIQO0Y",
+        "old": "TbZtZp8g4MI2k8T1364CSL"
+      },
+      "issued": [
+        "FXJ0501",
+        "FXJ0502",
+        "FXJ0503",
+        "FXJ0504"
+      ]
     }
   },
   "voided": [],
-  "updatedAt": "2026-12-09T01:36:16+08:00"
+  "updatedAt": "2026-12-10T23:23:30+08:00"
 }
