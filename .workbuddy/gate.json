@@ -1,9 +1,9 @@
 {
   "FXJ0401": {
     "human": null,
-    "lifecycle": "已退回",
+    "lifecycle": "已收待核",
     "mech": {
-      "at": "2026-12-10T01:21:20",
+      "at": "2026-12-10T23:21:43",
       "note": "",
       "result": "pass"
     },
@@ -25,9 +25,18 @@
           "result": "fail",
           "rev": 1
         }
+      ],
+      "2": [
+        {
+          "by": "workbuddy",
+          "judgedAt": "2026-12-10T23:21:43",
+          "note": "r2 收：p15 八处异字全改正；待核 '或有夙痼' 作'風病'（注作'風瘤'），1 处 2 字",
+          "result": "hold",
+          "rev": 2
+        }
       ]
     },
-    "rev": 1
+    "rev": 2
   },
   "FXJ0402": {
     "human": null,
