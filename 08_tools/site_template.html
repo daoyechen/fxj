@@ -14,6 +14,9 @@ body{margin:0;background:var(--bg);color:var(--ink);font:17px/2.0 "Songti SC","N
 .btn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:5px 12px;font-size:12.5px;cursor:pointer;white-space:nowrap}
 .btn:hover{border-color:var(--acc);color:var(--acc)}
 .btn.on{background:#f3e7d6;border-color:#dfc9a9;color:#6d4a18}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--card)}
+.seg button{border:0;background:transparent;padding:5px 13px;font-size:12.5px;color:var(--muted);cursor:pointer}
+.seg button.on{background:#f3e7d6;color:#6d4a18}
 main{max-width:720px;margin:0 auto;padding:26px 22px 45vh}
 .lead{font-size:12.5px;color:var(--muted);line-height:1.8;border-left:3px solid var(--line);padding-left:12px;margin:0 0 28px}
 .lead b{color:var(--acc)}
@@ -45,7 +48,7 @@ figcaption{font-size:11.5px;color:var(--muted);margin-top:4px}
 <body>
 <div class="top">
   <h1 id="title"></h1>
-  <button class="btn" id="togTrad">繁體</button>
+  <span class="seg" id="segTrad"><button data-v="s" class="on">简</button><button data-v="t">繁</button></span>
   <button class="btn" id="togImg">原頁影</button>
   <button class="btn" id="togToc">目錄</button>
 </div>
@@ -56,176 +59,196 @@ figcaption{font-size:11.5px;color:var(--muted);margin-top:4px}
 </main>
 <div class="drawer" id="drawer"><div class="panel" id="panel"></div></div>
 <script>
-const D = __DATA__;
-const KEY_POS = 'wxt.pos.v1', KEY_IMG = 'wxt.showimg.v1';
-let showImg = localStorage.getItem(KEY_IMG) === '1';
-let showTrad = localStorage.getItem('wxt.showtrad.v1') === '1';  // 默认简体
-let flat = [];               // [{p: partIdx, g: pageIdx, printed, pdf}]
-let rendered = 0;            // 已渲染到 flat 的第几个
-const BATCH = 6;
-const flow = document.getElementById('flow');
-const tail = document.getElementById('tail');
+(function(){
+  "use strict";
+  const D = __DATA__;
 
-document.getElementById('title').textContent = D.book;
-document.getElementById('lead').innerHTML =
-  D.source + '<br>原頁影預設收起，點右上「原頁影」展開；閱讀位置自動記住。';
+  /* 安全存取：预览 iframe 可能禁用 localStorage，任何异常都不许中断脚本 */
+  function sget(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
+  function sset(k,v){ try { localStorage.setItem(k,v); } catch(e){} }
+  function shash(h){ try { history.replaceState(null,'',h); } catch(e){} }
 
-D.parts.forEach((part, pi) => part.pages.forEach((pg, gi) =>
-  flat.push({p: pi, g: gi, printed: pg.printed, pdf: pg.pdf})));
+  const BATCH = 6;
+  let showImg = sget('wxt.showimg.v1') === '1';
+  let showTrad = sget('wxt.showtrad.v1') === '1';
+  let flat = [], rendered = 0;
 
-function esc(s){const d=document.createElement('div');d.textContent=s;return d.innerHTML;}
+  const flow = document.getElementById('flow');
+  const tail = document.getElementById('tail');
+  const drawer = document.getElementById('drawer');
+  const panel = document.getElementById('panel');
 
-// 目錄
-const panel = document.getElementById('panel');
-panel.innerHTML = '<h3>目錄</h3>';
-D.parts.forEach((part) => {
-  const d = document.createElement('div'); d.className='part';
-  d.textContent = part.name; panel.appendChild(d);
-  (part.chapters || []).forEach((ch) => {
-    const a = document.createElement('a');
-    a.href = '#p' + ch.pdf;
-    a.innerHTML = '<span>' + esc(ch.name) + '</span>';
-    a.onclick = e => { e.preventDefault(); closeToc(); jumpTo(ch.pdf); };
-    panel.appendChild(a);
+  function esc(s){const d=document.createElement('div');d.textContent=s;return d.innerHTML;}
+
+  /* ---------- 数据展平 ---------- */
+  D.parts.forEach((part, pi) => part.pages.forEach((pg, gi) =>
+    flat.push({p: pi, g: gi, printed: pg.printed, pdf: pg.pdf})));
+
+  document.getElementById('title').textContent = D.book;
+  document.getElementById('lead').innerHTML =
+    esc(D.source) + '<br>原页影默认收起，点右上「原页影」展开；阅读位置自动记住。';
+
+  /* ---------- 目录 ---------- */
+  panel.innerHTML = '<h3>目录</h3>';
+  D.parts.forEach(part => {
+    const d = document.createElement('div'); d.className='part';
+    d.textContent = part.name; panel.appendChild(d);
+    (part.chapters || []).forEach(ch => {
+      const a = document.createElement('a');
+      a.href = '#p' + ch.pdf;
+      a.innerHTML = '<span>' + esc(ch.name) + '</span>';
+      a.onclick = ev => { ev.preventDefault(); closeToc(); jumpTo(ch.pdf); };
+      panel.appendChild(a);
+    });
   });
-});
 
-function sectionEl(it){
-  const part = D.parts[it.p], pg = part.pages[it.g];
-  const sec = document.createElement('section');
-  sec.id = 'p' + pg.pdf;
-  let h = '';
-  if (it.g === 0) h += '<div class="parthead">' + esc(part.code + '｜' + part.name) + '</div>';
-  pg.blocks.forEach(b => {
-    const cur = (showTrad ? b.t : (b.s || b.t));
-    const attrs = ' data-t="' + encodeURIComponent(b.t) + '" data-s="' + encodeURIComponent(b.s || b.t) + '"';
-    h += b.k === 'note'
-      ? '<div class="note"' + attrs + '>' + esc(cur) + '</div>'
-      : '<p' + attrs + '>' + esc(cur) + '</p>';
+  /* ---------- 渲染 ---------- */
+  function sectionEl(it){
+    const part = D.parts[it.p], pg = part.pages[it.g];
+    const sec = document.createElement('section');
+    sec.id = 'p' + pg.pdf;
+    let h = '';
+    if (it.g === 0) h += '<div class="parthead">' + esc(part.name) + '</div>';
+    (pg.blocks || []).forEach(b => {
+      const cur = showTrad ? b.t : (b && b.s ? b.s : b.t);
+      const attrs = ' data-t="' + encodeURIComponent(b.t) + '" data-s="' +
+                    encodeURIComponent((b && b.s) ? b.s : b.t) + '"';
+      h += b.k === 'note'
+        ? '<div class="note"' + attrs + '>' + esc(cur) + '</div>'
+        : '<p' + attrs + '>' + esc(cur) + '</p>';
+    });
+    if (pg.fix && pg.fix.length) {
+      h += '<div class="fix"><b>校记（' + pg.fix.length + '）</b><br>' + pg.fix.map(f =>
+        esc(f.pos) + '：交付作「' + esc(f.got) + '」／应为「' + esc(f.should) + '」　[' + esc(f.state) + ']'
+      ).join('<br>') + '</div>';
+    }
+    if (pg.img) {
+      h += showImg
+        ? '<figure><img loading="lazy" src="pages/' + pg.img + '" alt=""><figcaption>原页影 · PDF p' + pg.pdf + '</figcaption></figure>'
+        : '<figure data-src="pages/' + pg.img + '" hidden></figure>';
+    }
+    sec.innerHTML = h;
+    return sec;
+  }
+
+  function appendBatch(n){
+    const end = Math.min(flat.length, rendered + n);
+    for (let i = rendered; i < end; i++) flow.appendChild(sectionEl(flat[i]));
+    rendered = end;
+    if (tail) tail.style.display = rendered >= flat.length ? 'none' : 'block';
+  }
+
+  if (tail) {
+    const io = new IntersectionObserver(es => {
+      if (es.some(e => e.isIntersecting) && rendered < flat.length) appendBatch(BATCH);
+    }, {rootMargin: '600px'});
+    io.observe(tail);
+  }
+
+  /* ---------- 位置记录 ---------- */
+  let lastIdx = -1;
+  function currentIndex(){
+    let idx = 0;
+    for (let i = 0; i < rendered; i++){
+      const el = flow.children[i];
+      if (el && el.getBoundingClientRect().top <= 90) idx = i; else break;
+    }
+    return idx;
+  }
+  function savePos(){
+    const i = currentIndex();
+    const el = flow.children[i];
+    const off = el ? Math.max(0, 90 - el.getBoundingClientRect().top) : 0;
+    sset('wxt.pos.v1', JSON.stringify({i, off}));
+    if (i !== lastIdx && flat[i]) shash('#p' + flat[i].pdf);
+    lastIdx = i;
+  }
+  let ticking = false;
+  window.addEventListener('scroll', function(){
+    if (ticking) return; ticking = true;
+    requestAnimationFrame(function(){ savePos(); ticking = false; });
   });
-  if (pg.fix && pg.fix.length) {
-    h += '<div class="fix"><b>校记（' + pg.fix.length + '）</b><br>' + pg.fix.map(f =>
-      esc(f.pos) + '：交付作「' + esc(f.got) + '」／应为「' + esc(f.should) + '」　[' + esc(f.state) + ']'
-    ).join('<br>') + '</div>';
-  }
-  if (showImg && pg.img) {
-    h += '<figure><img loading="lazy" src="pages/' + pg.img + '" alt=""><figcaption>原頁影 · PDF p' + pg.pdf + '</figcaption></figure>';
-  } else if (pg.img) {
-    h += '<figure data-src="pages/' + pg.img + '" hidden></figure>';
-  }
-  sec.innerHTML = h;
-  return sec;
-}
 
-function appendBatch(n){
-  const end = Math.min(flat.length, rendered + n);
-  for (let i = rendered; i < end; i++) flow.appendChild(sectionEl(flat[i]));
-  rendered = end;
-  tail.style.display = rendered >= flat.length ? 'none' : 'block';
-}
-
-// 懒加载：滚动接近底部就续
-const io = new IntersectionObserver((es) => {
-  if (es.some(e => e.isIntersecting) && rendered < flat.length) appendBatch(BATCH);
-}, {rootMargin: '600px'});
-io.observe(tail);
-
-// 记录当前页
-let lastSaved = 0;
-function currentIndex(){
-  // 顶部栏下方的第一个 section
-  let idx = 0;
-  for (let i = 0; i < rendered; i++){
-    const el = flow.children[i];
-    if (el.getBoundingClientRect().top <= 90) idx = i; else break;
-  }
-  return idx;
-}
-function savePos(){
-  const i = currentIndex();
-  const el = flow.children[i];
-  const off = el ? Math.max(0, 90 - el.getBoundingClientRect().top) : 0;
-  localStorage.setItem(KEY_POS, JSON.stringify({i, off}));
-  if (i !== lastSaved && flat[i]) history.replaceState(null, '', '#p' + flat[i].pdf);
-  lastSaved = i;
-}
-let ticking = false;
-window.addEventListener('scroll', () => {
-  if (ticking) return; ticking = true;
-  requestAnimationFrame(() => { savePos(); ticking = false; });
-});
-
-function jumpTo(pdf){
-  const i = flat.findIndex(x => x.pdf === pdf);
-  if (i < 0) return;
-  if (i >= rendered) appendBatch(i - rendered + 1);
-  document.getElementById('p' + pdf).scrollIntoView({block:'start'});
-  savePos();
-}
-
-// 恢复位置
-(function restore(){
-  const raw = localStorage.getItem(KEY_POS);
-  if (!raw) { appendBatch(BATCH); savePos(); return; }
-  try {
-    const {i, off} = JSON.parse(raw);
-    if (i >= flat.length) { appendBatch(BATCH); savePos(); return; }
-    appendBatch(Math.max(BATCH, i + 1));
-    const el = flow.children[i];
-    if (el) window.scrollTo(0, el.offsetTop - 90 + (off || 0));
+  function jumpTo(pdf){
+    const i = flat.findIndex(x => x.pdf === pdf);
+    if (i < 0) return;
+    if (i >= rendered) appendBatch(i - rendered + 1);
+    const el = document.getElementById('p' + pdf);
+    if (el) el.scrollIntoView({block:'start'});
     savePos();
-  } catch(e){ appendBatch(BATCH); savePos(); }
-})();
-
-// 原页影开关
-const tog = document.getElementById('togImg');
-function paintTog(){ tog.classList.toggle('on', showImg); tog.textContent = showImg ? '收起原頁' : '原頁影'; }
-paintTog();
-tog.onclick = () => {
-  showImg = !showImg; localStorage.setItem(KEY_IMG, showImg ? '1' : '0'); paintTog();
-  for (let i = 0; i < rendered; i++){
-    const sec = flow.children[i], it = flat[i], pg = D.parts[it.p].pages[it.g];
-    let fig = sec.querySelector('figure');
-    if (showImg && pg.img){
-      if (!fig){ fig = document.createElement('figure'); sec.appendChild(fig); }
-      if (!fig.querySelector('img')){
-        fig.innerHTML = '<img loading="lazy" src="pages/' + pg.img + '" alt=""><figcaption>原頁影 · PDF p' + pg.pdf + '</figcaption>';
-      }
-      fig.hidden = false;
-    } else if (fig){ fig.hidden = true; }
   }
-};
 
-// 簡繁切換
-const tradBtn = document.getElementById('togTrad');
-function paintTrad(){ tradBtn.classList.toggle('on', showTrad); tradBtn.textContent = showTrad ? '简体' : '繁體'; }
-paintTrad();
-tradBtn.onclick = () => {
-  showTrad = !showTrad;
-  localStorage.setItem('wxt.showtrad.v1', showTrad ? '1' : '0');
-  paintTrad();
-  document.querySelectorAll('#flow p, #flow .note').forEach(el => {
-    const v = el.dataset[showTrad ? 't' : 's'];
-    if (v) el.textContent = decodeURIComponent(v);
+  /* ---------- 按钮：先绑定，后面再渲染 ---------- */
+  const seg = document.getElementById('segTrad');
+  function paintTrad(){
+    if (!seg) return;
+    seg.querySelectorAll('button').forEach(b =>
+      b.classList.toggle('on', (b.dataset.v === 't') === showTrad));
+  }
+  function applyTrad(){
+    document.querySelectorAll('#flow p, #flow .note').forEach(el => {
+      const v = showTrad ? el.getAttribute('data-t') : el.getAttribute('data-s');
+      if (v !== null && v !== undefined) el.textContent = decodeURIComponent(v);
+    });
+  }
+  if (seg) {
+    seg.addEventListener('click', function(ev){
+      const b = ev.target.closest('button');
+      if (!b) return;
+      showTrad = b.dataset.v === 't';
+      sset('wxt.showtrad.v1', showTrad ? '1' : '0');
+      paintTrad(); applyTrad();
+    });
+  }
+
+  const imgBtn = document.getElementById('togImg');
+  function paintImg(){ if (imgBtn){ imgBtn.classList.toggle('on', showImg); imgBtn.textContent = showImg ? '收起原页' : '原页影'; } }
+  if (imgBtn) {
+    imgBtn.addEventListener('click', function(){
+      showImg = !showImg; sset('wxt.showimg.v1', showImg ? '1' : '0'); paintImg();
+      for (let i = 0; i < rendered; i++){
+        const sec = flow.children[i], it = flat[i], pg = D.parts[it.p].pages[it.g];
+        if (!pg.img) continue;
+        let fig = sec.querySelector('figure');
+        if (showImg){
+          if (!fig){ fig = document.createElement('figure'); sec.appendChild(fig); }
+          if (!fig.querySelector('img')){
+            fig.innerHTML = '<img loading="lazy" src="pages/' + pg.img + '" alt=""><figcaption>原页影 · PDF p' + pg.pdf + '</figcaption>';
+          }
+          fig.hidden = false;
+        } else if (fig){ fig.hidden = true; }
+      }
+    });
+  }
+
+  const tocBtn = document.getElementById('togToc');
+  function openToc(){ if (drawer) drawer.classList.add('open'); }
+  function closeToc(){ if (drawer) drawer.classList.remove('open'); }
+  if (tocBtn) tocBtn.addEventListener('click', openToc);
+  if (drawer) drawer.addEventListener('click', function(ev){ if (ev.target === drawer) closeToc(); });
+  document.addEventListener('keydown', function(ev){
+    if (ev.key === 'Escape') closeToc();
+    if (ev.key === 'j' || ev.key === 'J'){ const i = currentIndex(); if (flat[i+1]) jumpTo(flat[i+1].pdf); }
+    if (ev.key === 'k' || ev.key === 'K'){ const i = currentIndex(); if (flat[i-1]) jumpTo(flat[i-1].pdf); }
   });
-};
 
-// 目錄抽屉
-const drawer = document.getElementById('drawer');
-document.getElementById('togToc').onclick = () => drawer.classList.add('open');
-drawer.onclick = e => { if (e.target === drawer) closeToc(); };
-function closeToc(){ drawer.classList.remove('open'); }
-document.addEventListener('keydown', e => {
-  if (e.key === 'Escape') closeToc();
-});
-// 章內快捷键：J/K 翻页
-document.addEventListener('keydown', e => {
-  if (e.target.tagName === 'INPUT') return;
-  const i = currentIndex();
-  if (e.key === 'j' || e.key === 'J') { if (flat[i+1]) jumpTo(flat[i+1].pdf); }
-  if (e.key === 'k' || e.key === 'K') { if (flat[i-1]) jumpTo(flat[i-1].pdf); }
-});
-savePos();
+  /* ---------- 渲染与恢复位置 ---------- */
+  paintTrad(); paintImg();
+  try {
+    const raw = sget('wxt.pos.v1');
+    let i = 0, off = 0;
+    if (raw) { const o = JSON.parse(raw); i = o.i || 0; off = o.off || 0; }
+    if (i >= flat.length) i = 0;
+    appendBatch(Math.max(BATCH, i + 1));
+    if (i > 0){
+      const el = flow.children[i];
+      if (el) window.scrollTo(0, el.offsetTop - 90 + off);
+    }
+  } catch(e) {
+    appendBatch(BATCH);
+  }
+  savePos();
+})();
 </script>
 </body>
 </html>
