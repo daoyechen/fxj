@@ -77,9 +77,8 @@ def load_corrections():
 def main():
     os.makedirs(os.path.join(OUT, 'pages'), exist_ok=True)
     corr = load_corrections()
-    data = {'book': '輔行訣臟腑用藥法要 · 王雪苔校注考證本',
-            'source': '据王雪苔《辅行诀脏腑用药法要校注考证》（人民军医出版社 2009）扫描页影转录',
-            'status': 'AI 视觉转录单遍初稿；派发方抽字核验，**抽验范围之外未核**。未核部分不得当作已核数据引用。',
+    data = {'book': '《辅行诀脏腑用药法要校注考证》',
+            'source': '《辅行诀脏腑用药法要校注考证》',
             'parts': []}
 
     for pcode, pname, pdesc, packs in PARTS:
@@ -120,122 +119,8 @@ def main():
 
 def write_html(data):
     js = json.dumps(data, ensure_ascii=False)
-    doc = '''<!DOCTYPE html>
-<html lang="zh-Hans">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>__TITLE__</title>
-<style>
-:root{--bg:#faf8f4;--ink:#23201c;--muted:#6f665c;--line:#e2dcd2;--acc:#8c2f1e;--acc2:#b8860b;--card:#fff}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.9 "Songti SC","Noto Serif CJK SC",serif}
-header{padding:18px 22px 12px;border-bottom:1px solid var(--line);background:var(--card)}
-h1{margin:0 0 4px;font-size:20px;letter-spacing:.02em}
-.meta{font-size:12.5px;color:var(--muted);line-height:1.7}
-.meta b{color:var(--acc)}
-.wrap{display:flex;min-height:calc(100vh - 150px)}
-aside{width:240px;border-right:1px solid var(--line);padding:10px 0;overflow:auto;background:var(--card);flex:none}
-.part{margin:8px 0 2px;padding:6px 14px;font-size:12.5px;color:var(--muted);letter-spacing:.06em;border-top:1px solid var(--line)}
-.part:first-child{border-top:0}
-.plist a{display:flex;justify-content:space-between;gap:8px;padding:5px 14px;text-decoration:none;color:var(--ink);font-size:13px}
-.plist a:hover{background:#f2ece2}
-.plist a.on{background:#efe4d3;border-left:3px solid var(--acc);padding-left:11px}
-.plist .n{color:var(--muted);font-size:12px}
-main{flex:1;display:flex;gap:18px;padding:18px 22px 40px;align-items:flex-start}
-figure{margin:0;flex:0 0 44%;max-width:560px;position:sticky;top:16px}
-figure img{width:100%;border:1px solid var(--line);background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.06)}
-figcaption{font-size:12px;color:var(--muted);margin-top:6px;display:flex;justify-content:space-between}
-.text{flex:1;min-width:0;max-width:760px}
-.text h2{font-size:15px;color:var(--muted);font-weight:400;margin:0 0 10px;letter-spacing:.04em}
-p{margin:0 0 .85em;text-align:justify}
-.note{font-size:13px;color:#5d5449;padding-left:.2em;border-left:2px solid #d8cfc2;margin:2px 0 6px .2em;line-height:1.75}
-.fix{background:#fff6e8;border:1px solid #ecd9b8;border-radius:6px;padding:10px 12px;font-size:13px;margin:14px 0 0;color:#6b4c17}
-.fix b{color:var(--acc)}
-nav{position:fixed;right:16px;bottom:14px;display:flex;gap:8px;z-index:5}
-nav button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:7px 14px;font-size:13px;cursor:pointer}
-nav button:hover{border-color:var(--acc);color:var(--acc)}
-.hint{font-size:11.5px;color:var(--muted);position:fixed;left:250px;bottom:16px}
-@media (max-width:900px){main{flex-direction:column}figure{position:static;flex:none;max-width:none;width:100%}aside{display:none}.hint{display:none}}
-</style>
-</head>
-<body>
-<header>
-  <h1 id="bk"></h1>
-  <div class="meta" id="mt"></div>
-</header>
-<div class="wrap">
-  <aside id="side"></aside>
-  <main>
-    <figure>
-      <img id="pg" alt="页影">
-      <figcaption><span id="pgno"></span><span id="pdfno"></span></figcaption>
-    </figure>
-    <div class="text" id="tx"></div>
-  </main>
-</div>
-<nav><button id="prev">← 上一页</button><button id="next">下一页 →</button></nav>
-<div class="hint">← → 翻页</div>
-<script>
-const D = __DATA__;
-let flat = [];
-document.getElementById('bk').textContent = D.book;
-document.getElementById('mt').innerHTML = '来源：' + D.source + '<br><b>状态：</b>' + D.status;
-const side = document.getElementById('side');
-D.parts.forEach((p, pi) => {
-  const h = document.createElement('div'); h.className='part';
-  h.textContent = p.code + '｜' + p.name; side.appendChild(h);
-  const box = document.createElement('div'); box.className='plist'; side.appendChild(box);
-  p.pages.forEach((pg, gi) => {
-    const a = document.createElement('a'); a.href='#';
-    a.innerHTML = '<span>書内 ' + pg.printed + '</span><span class="n">PDF ' + pg.pdf + '</span>';
-    a.onclick = e => { e.preventDefault(); show(pi, gi); };
-    a.id = 'a-' + pi + '-' + gi; box.appendChild(a);
-    flat.push([pi, gi]);
-  });
-});
-function esc(s){const d=document.createElement('div');d.textContent=s;return d.innerHTML;}
-function show(pi, gi){
-  const p = D.parts[pi], pg = p.pages[gi];
-  document.querySelectorAll('.plist a').forEach(x=>x.classList.remove('on'));
-  const cur = document.getElementById('a-'+pi+'-'+gi); if(cur) cur.classList.add('on');
-  const img = document.getElementById('pg');
-  if (pg.img) { img.src = 'pages/' + pg.img; img.style.display='block'; }
-  else { img.removeAttribute('src'); img.style.display='none'; }
-  document.getElementById('pgno').textContent = '書内第 ' + pg.printed + ' 页';
-  document.getElementById('pdfno').textContent = 'PDF p' + pg.pdf;
-  let h = '<h2>' + esc(p.name) + '　·　書内第 ' + pg.printed + ' 頁</h2>';
-  pg.blocks.forEach(b => {
-    h += b.k === 'note' ? '<div class="note">' + esc(b.t) + '</div>'
-                        : '<p>' + esc(b.t) + '</p>';
-  });
-  if (pg.fix && pg.fix.length) {
-    h += '<div class="fix"><b>校记（' + pg.fix.length + '）</b><br>' + pg.fix.map(f =>
-      esc(f.pos) + '：交付作「' + esc(f.got) + '」／应为「' + esc(f.should) + '」　[' + esc(f.state) + ']'
-    ).join('<br>') + '</div>';
-  }
-  document.getElementById('tx').innerHTML = h;
-  window.scrollTo({top:0,behavior:'instant'});
-  location.hash = pi + '-' + gi;
-}
-function step(d){
-  const h = location.hash.replace('#','').split('-').map(Number);
-  let idx = flat.findIndex(x => x[0]===h[0] && x[1]===h[1]);
-  if (idx < 0) idx = 0;
-  idx = Math.min(flat.length-1, Math.max(0, idx + d));
-  show(flat[idx][0], flat[idx][1]);
-}
-document.getElementById('prev').onclick = () => step(-1);
-document.getElementById('next').onclick = () => step(1);
-document.addEventListener('keydown', e => {
-  if (e.key === 'ArrowLeft') step(-1);
-  if (e.key === 'ArrowRight') step(1);
-});
-const h0 = location.hash.replace('#','').split('-').map(Number);
-if (h0.length===2 && !isNaN(h0[0])) show(h0[0], h0[1]); else show(0,0);
-</script>
-</body>
-</html>'''.replace('__TITLE__', data['book']).replace('__DATA__', js)
+    tpl = open(os.path.join(BASE, '08_tools/site_template.html'), encoding='utf-8').read()
+    doc = tpl.replace('__TITLE__', data['book']).replace('__DATA__', js)
     open(os.path.join(OUT, 'index.html'), 'w', encoding='utf-8').write(doc)
 
 if __name__ == '__main__':
