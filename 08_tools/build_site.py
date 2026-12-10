@@ -111,6 +111,32 @@ def main():
                     'img': jpg_name,
                     'fix': corr.get(n, []),
                 })
+        # 章节目录：繁/图用已核实的篇界（正文里篇题行不全），简本按篇题识别
+        HARD = {
+            '繁': [('序文', 15), ('辨肝臟病證文並方', 16), ('辨心臟病證文並方', 21),
+                   ('辨脾臟病證文並方', 24), ('辨肺臟病證文並方', 26), ('辨腎臟病證文並方', 29),
+                   ('救諸病誤治方', 32), ('救諸勞損病方', 35), ('外感天行病方', 40),
+                   ('治中惡卒死方', 45), ('附啟喉熨耳方', 49)],
+            '图': [('藥表與體用圖', 38)],
+        }
+        lo = part['pages'][0]['pdf'] if part['pages'] else 0
+        hi = part['pages'][-1]['pdf'] if part['pages'] else 0
+        if pcode in HARD:
+            part['chapters'] = [{'name': n, 'pdf': p0} for n, p0 in HARD[pcode]
+                                if lo <= p0 <= hi]
+        else:
+            import re as _re
+            CH = _re.compile(r'^(辨[肝心脾肺肾][脏臟藏]病[证證]文)')
+            part['chapters'] = []
+            for pg in part['pages']:
+                for b in pg['blocks']:
+                    if b['k'] != 'text':
+                        continue
+                    m = CH.match(_re.sub(r'[【】〔〕「」\s]', '', b['t'].strip()))
+                    if m and (not part['chapters'] or part['chapters'][-1]['name'] != m.group(1)):
+                        part['chapters'].append({'name': m.group(1), 'pdf': pg['pdf']})
+            if not part['chapters'] or part['chapters'][0]['pdf'] != lo:
+                part['chapters'].insert(0, {'name': '簡化字釐定本·卷首', 'pdf': lo})
         data['parts'].append(part)
 
     total = sum(len(p['pages']) for p in data['parts'])

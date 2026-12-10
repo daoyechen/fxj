@@ -53,7 +53,6 @@ figcaption{font-size:11.5px;color:var(--muted);margin-top:4px}
   <div id="flow"></div>
   <div class="loading" id="tail">往下拉，自动续載…</div>
 </main>
-<div class="chip" id="chip"></div>
 <div class="drawer" id="drawer"><div class="panel" id="panel"></div></div>
 <script>
 const D = __DATA__;
@@ -79,12 +78,12 @@ const panel = document.getElementById('panel');
 panel.innerHTML = '<h3>目錄</h3>';
 D.parts.forEach((part) => {
   const d = document.createElement('div'); d.className='part';
-  d.textContent = part.code + '｜' + part.name; panel.appendChild(d);
-  part.pages.forEach((pg) => {
+  d.textContent = part.name; panel.appendChild(d);
+  (part.chapters || []).forEach((ch) => {
     const a = document.createElement('a');
-    a.href = '#p' + pg.pdf;
-    a.innerHTML = '<span>書内 ' + pg.printed + '</span><span class="n">PDF ' + pg.pdf + '</span>';
-    a.onclick = e => { e.preventDefault(); closeToc(); jumpTo(pg.pdf); };
+    a.href = '#p' + ch.pdf;
+    a.innerHTML = '<span>' + esc(ch.name) + '</span>';
+    a.onclick = e => { e.preventDefault(); closeToc(); jumpTo(ch.pdf); };
     panel.appendChild(a);
   });
 });
@@ -95,7 +94,6 @@ function sectionEl(it){
   sec.id = 'p' + pg.pdf;
   let h = '';
   if (it.g === 0) h += '<div class="parthead">' + esc(part.code + '｜' + part.name) + '</div>';
-  h += '<div class="phead">書内第 ' + pg.printed + ' 頁<i>PDF ' + pg.pdf + '</i></div>';
   pg.blocks.forEach(b => {
     h += b.k === 'note'
       ? '<div class="note">' + esc(b.t) + '</div>'
@@ -144,7 +142,7 @@ function savePos(){
   const el = flow.children[i];
   const off = el ? Math.max(0, 90 - el.getBoundingClientRect().top) : 0;
   localStorage.setItem(KEY_POS, JSON.stringify({i, off}));
-  chip.innerHTML = '書内 <b>' + (flat[i] ? flat[i].printed : '–') + '</b> / 共 ' + flat.length + ' 頁';
+  if (i !== lastSaved && flat[i]) history.replaceState(null, '', '#p' + flat[i].pdf);
   lastSaved = i;
 }
 let ticking = false;
