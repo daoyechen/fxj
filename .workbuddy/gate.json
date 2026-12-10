@@ -224,5 +224,89 @@
       ]
     },
     "rev": 0
+  },
+  "FXJ0501": {
+    "human": null,
+    "lifecycle": "已验收",
+    "mech": {
+      "at": "2026-12-11T07:26:31",
+      "note": "",
+      "result": "pass"
+    },
+    "model": {
+      "0": [
+        {
+          "by": "workbuddy",
+          "judgedAt": "2026-12-11T07:26:32",
+          "note": "抽 p498 首段对页影：皇甫谧/林亿引文、元圣/亚圣均一致；44页单篇27篇论文全文",
+          "result": "pass",
+          "rev": 0
+        }
+      ]
+    },
+    "rev": 0
+  },
+  "FXJ0502": {
+    "human": null,
+    "lifecycle": "已验收",
+    "mech": {
+      "at": "2026-12-11T07:26:31",
+      "note": "",
+      "result": "pass"
+    },
+    "model": {
+      "0": [
+        {
+          "by": "workbuddy",
+          "judgedAt": "2026-12-11T07:26:32",
+          "note": "12篇齐全；书内页无印页码，按PDF页记录（合规）；6图版页已标",
+          "result": "pass",
+          "rev": 0
+        }
+      ]
+    },
+    "rev": 0
+  },
+  "FXJ0503": {
+    "human": null,
+    "lifecycle": "已验收",
+    "mech": {
+      "at": "2026-12-11T07:26:32",
+      "note": "",
+      "result": "pass"
+    },
+    "model": {
+      "0": [
+        {
+          "by": "workbuddy",
+          "judgedAt": "2026-12-11T07:26:32",
+          "note": "实为7篇（我方任务书描述9篇有误：刘德兴599篇归0502、姜宗瑞实4篇）；承接按原页判断正确",
+          "result": "pass",
+          "rev": 0
+        }
+      ]
+    },
+    "rev": 0
+  },
+  "FXJ0504": {
+    "human": null,
+    "lifecycle": "已验收",
+    "mech": {
+      "at": "2026-12-11T07:26:32",
+      "note": "",
+      "result": "pass"
+    },
+    "model": {
+      "0": [
+        {
+          "by": "workbuddy",
+          "judgedAt": "2026-12-11T07:26:33",
+          "note": "3篇齐全；p658 斜排小字存疑已标〔图〕，未臆补",
+          "result": "pass",
+          "rev": 0
+        }
+      ]
+    },
+    "rev": 0
   }
 }
