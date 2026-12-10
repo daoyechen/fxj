@@ -93,9 +93,9 @@
   },
   "FXJ0404": {
     "human": null,
-    "lifecycle": "已退回",
+    "lifecycle": "已收待核",
     "mech": {
-      "at": "2026-12-10T01:21:21",
+      "at": "2026-12-10T18:24:35",
       "note": "",
       "result": "pass"
     },
@@ -109,15 +109,24 @@
           "result": "fail",
           "rev": 2
         }
+      ],
+      "3": [
+        {
+          "by": "workbuddy",
+          "judgedAt": "2026-12-10T18:24:25",
+          "note": "r3 收：素實/滿脹已改正、括号照录；待核 2 处——'瀉脾湯'首句'救誤用冷寒'疑作'故'，'腹中滯脹'待对页；回执缺'改动'行",
+          "result": "hold",
+          "rev": 3
+        }
       ]
     },
-    "rev": 2
+    "rev": 3
   },
   "FXJ0405": {
     "human": null,
-    "lifecycle": "已退回",
+    "lifecycle": "已收待核",
     "mech": {
-      "at": "2026-12-10T01:21:21",
+      "at": "2026-12-10T18:24:35",
       "note": "",
       "result": "pass"
     },
@@ -131,8 +140,80 @@
           "result": "fail",
           "rev": 2
         }
+      ],
+      "3": [
+        {
+          "by": "workbuddy",
+          "judgedAt": "2026-12-10T18:24:25",
+          "note": "r3 收：識之已正、〔〕全替'一'；待核 p43 首字漫漶、p41'白載漿'词义存疑",
+          "result": "hold",
+          "rev": 3
+        }
       ]
     },
-    "rev": 2
+    "rev": 3
+  },
+  "FXJ0406": {
+    "human": null,
+    "lifecycle": "已收待核",
+    "mech": {
+      "at": "2026-12-10T18:24:25",
+      "note": "",
+      "result": "pass"
+    },
+    "model": {
+      "0": [
+        {
+          "by": "workbuddy",
+          "judgedAt": "2026-12-10T18:24:26",
+          "note": "简体本前半收：逐页简体未还原繁体，与繁体本首段可对；待核 正文自加【标题】【序】标记非原页所有",
+          "result": "hold",
+          "rev": 0
+        }
+      ]
+    },
+    "rev": 0
+  },
+  "FXJ0407": {
+    "human": null,
+    "lifecycle": "已收待核",
+    "mech": {
+      "at": "2026-12-10T18:24:26",
+      "note": "",
+      "result": "pass"
+    },
+    "model": {
+      "0": [
+        {
+          "by": "workbuddy",
+          "judgedAt": "2026-12-10T18:24:26",
+          "note": "简体本后半收：覆盖 p62-73，无整页崩坏；待核 个别连写字",
+          "result": "hold",
+          "rev": 0
+        }
+      ]
+    },
+    "rev": 0
+  },
+  "FXJ0408": {
+    "human": null,
+    "lifecycle": "已收待核",
+    "mech": {
+      "at": "2026-12-10T18:24:26",
+      "note": "",
+      "result": "pass"
+    },
+    "model": {
+      "0": [
+        {
+          "by": "workbuddy",
+          "judgedAt": "2026-12-10T18:24:27",
+          "note": "图表包收：药表四行五药齐、另附图说；待核 '為【一】之主'疑为'之'、图内 4 处□",
+          "result": "hold",
+          "rev": 0
+        }
+      ]
+    },
+    "rev": 0
   }
 }
